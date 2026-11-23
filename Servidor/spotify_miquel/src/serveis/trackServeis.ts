@@ -84,7 +84,7 @@ export async function putTrack(track: TrackBD, id: string | string[]): Promise<P
 
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
-    const queryText: string = `UPDATE TRACK SET title=@title,artist_id=@artist_id,duration=@duration)
+    const queryText: string = `UPDATE TRACK SET title=@title,artist_id=@artist_id,duration=@duration
         WHERE track.id=@id `;
 
     request.input("title", sql.NVarChar, title);

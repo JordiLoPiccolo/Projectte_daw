@@ -13,10 +13,7 @@ const AddSongFrom = (props:AddSongFormProps) => {
             const resposta: Response = await fetch(`${ENV.API_BASE_URL}/artists`);
             const listArtist: GETArtist[] = await resposta.json() as GETArtist[];
             setArtists(listArtist);
-        }
-    
-            
-    
+        }  
     
         useEffect(
             () => {
@@ -35,13 +32,11 @@ const AddSongFrom = (props:AddSongFormProps) => {
             artist: String(dades.get("artist") ?? "").trim(),
             duration: Number(dades.get("duration") ?? "")
         };
-
-        
+        console.log(song); 
         await props.submit(song);
         
     }
     
-
     return (
         <>
             <h1>Afegir Canco</h1>
@@ -52,7 +47,7 @@ const AddSongFrom = (props:AddSongFormProps) => {
                         <input
                             type="text"
                             name="title"
-                            defaultValue={props.song?props.song.title:""}
+                            defaultValue={props.song?.title}
                             required/>
                     </label>
                 </p>
@@ -61,14 +56,13 @@ const AddSongFrom = (props:AddSongFormProps) => {
                         Duration:
                         <input
                             type="number"
-                            name="duaration"
-                            defaultValue={props.song ? props.song.duration : ""}
+                            name="duration"
+                            defaultValue={props.song?.duration}
                             required />
                     </label>
                 </p>
 
                 <p>
-                    <p></p>
                     <label>
                         Artista:
                         {
