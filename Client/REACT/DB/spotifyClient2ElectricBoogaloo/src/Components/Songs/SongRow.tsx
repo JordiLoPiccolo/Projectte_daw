@@ -1,10 +1,13 @@
 import type { SongRowProps } from "./Types/SongRowProps";
 import { formatDuracio } from "../../Config/formatDuration";
 import type { Track } from "../../Model/Track";
+import { useLocation } from "react-router";
 
 
 
 const SongRow = (props: SongRowProps) => {
+    const { pathname } = useLocation();
+    const currentRoute = pathname.toLowerCase();
 
     function editar() {
 
@@ -25,8 +28,8 @@ const SongRow = (props: SongRowProps) => {
                 <td><b>Títol</b>: {props.title}</td>
                 <td><b>Artista</b>: {props.artist}</td>
                 <td><b>Durada</b>: {formatDuracio(props.duration)}</td>
-                <td><button type="button" onClick={props.onPlay}>Play</button></td>
-                <td><button type="button" onClick={editar}>Edit</button></td>
+                {currentRoute === "/play" && <td><button type="button" onClick={props.onPlay}>Play</button></td>}
+                {currentRoute === "/songmanagement" && <td><button type="button" onClick={editar}>Edit</button></td>}
             </tr>
         </>
     )
