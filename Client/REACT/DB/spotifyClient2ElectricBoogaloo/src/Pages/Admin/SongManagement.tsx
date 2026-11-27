@@ -33,9 +33,6 @@ const SongManagement = () => {
         setTracks(listTrack);
     }
 
-
-
-
     useEffect(
         () => {
             carregarDadesTrack();
@@ -53,12 +50,7 @@ const SongManagement = () => {
             song: t
         });
     }
-    function erase2(t: Track) {
-        setNewSong({
-            mode: "delete",
-            song: t
-        });
-    }
+  
 
     async function save(t: TrackCreate) {
         await PostTrack(t);
@@ -73,12 +65,9 @@ const SongManagement = () => {
         setNewSong({ mode: "none" });
     }
 
-    async function erase(t: TrackCreate) {
-
-        const id = newSong.mode === "delete" ? newSong.song.id : "";
-        await DeleteTrack(t, id);
+    async function erase(t: Track) {
+        await DeleteTrack(t);
         await carregarDadesTrack();
-        setNewSong({ mode: "none" });
     }
 
     return (
@@ -93,7 +82,7 @@ const SongManagement = () => {
                                 <title>List Songs</title>
                             </thead>
                             <tbody>
-                                <ListSongs tracks={tracks} edit={edit} erase={erase2} onPlay={(selectedTrack) => getIncrementReproduction(selectedTrack.id)} setTrack={setTrack} />
+                                <ListSongs tracks={tracks} edit={edit} erase={(t) => erase(t)} onPlay={(selectedTrack) => getIncrementReproduction(selectedTrack.id)} setTrack={setTrack} />
                             </tbody>
                         </table>
                         : <></>
@@ -105,11 +94,11 @@ const SongManagement = () => {
                     <AddSongForm submit={(t) => save(t)} />
                     : newSong.mode === "edit" ?
                         <AddSongForm submit={(t) => update(t)} song={newSong.song} />
-                        : newSong.mode === "delete" ?
-                            <AddSongForm submit={(t) => erase(t)} song={newSong.song} />
-                            : <button onClick={addSong}>nove</button>
+                        
+                        : <button onClick={addSong}>nove</button>
 
             }
+            
         </>
     )
 }
