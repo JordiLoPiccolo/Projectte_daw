@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { randomUser } from './Components/users';
 import Menu from './Components/PageEstructure/Menu/Menu';
 import SongManagement from './Pages/Admin/SongManagement';
+import UserManagement from './Pages/Admin/UserManagement';
 
 
 
@@ -31,6 +32,7 @@ function App() {
         <Route path="/Play" element={<Play />}/>
         <Route path="/SongManagement" element={<SongManagement />}>
         </Route>
+        <Route path="/UserManagement" element={<UserManagement />} />
       </Routes>
     </BrowserRouter>
   )
