@@ -6,6 +6,10 @@ export type FormState =
     {
         mode: "edit";
         song: Track;
+    } |
+    {
+        mode: "delete";
+        song: Track;
     }
 
 export type Formats = "mp3" | "mp4"; // amb sort mai farem aixo

@@ -10,6 +10,7 @@ import type { Track } from "../../Model/Track";
 import type { TrackCreate } from "../../APIManagement/Tracks/Interfaces/TrackCreate";
 import { PostTrack } from "../../APIManagement/Tracks/PostTrack";
 import { PutTrack } from "../../APIManagement/Tracks/PutTrack";
+import { DeleteTrack } from "../../APIManagement/Tracks/DeleteTrack";
 
 
 const SongManagement = () => {
@@ -66,6 +67,13 @@ const SongManagement = () => {
         setNewSong({ mode: "none" });
     }
 
+    async function erase(t: TrackCreate) {
+        const id = newSong.mode === "delete" ? newSong.song.id : "";
+        await DeleteTrack(t,id);
+        await carregarDadesTrack();
+        setNewSong({ mode: "none" });
+    }
+
     return (
         <>
             <main>
@@ -90,7 +98,10 @@ const SongManagement = () => {
                     <AddSongForm submit={ (t) => save(t)} />
                     : newSong.mode === "edit" ?
                         <AddSongForm submit={(t) => update(t)} song={newSong.song} />
-                        :<button onClick={addSong}>nove</button>
+                        : newSong.mode === "delete" ?
+                            <AddSongForm submit={(t) => erase(t)} song={newSong.song} />
+                            : <button onClick={addSong}>nove</button> 
+                        
             }
         </>
     )
