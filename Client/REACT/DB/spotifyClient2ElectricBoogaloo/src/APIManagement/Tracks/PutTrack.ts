@@ -16,5 +16,5 @@ export async function PutTrack(newTrack: TrackCreate, id: string) {
     if (!response.ok) {
         return false;
     };
-    const result = await response.json();
+   
 };
