@@ -42,14 +42,20 @@ const SongManagement = () => {
 
         }, []
     );
-  
+
     function addSong() {
         setNewSong({ mode: "new" });
     }
-  
-    function edit(t:Track) {
+
+    function edit(t: Track) {
         setNewSong({
             mode: "edit",
+            song: t
+        });
+    }
+    function erase2(t: Track) {
+        setNewSong({
+            mode: "delete",
             song: t
         });
     }
@@ -61,15 +67,16 @@ const SongManagement = () => {
     }
 
     async function update(t: TrackCreate) {
-        const id = newSong.mode === "edit" ? newSong.song.id:"";
-        await PutTrack(t,id);
+        const id = newSong.mode === "edit" ? newSong.song.id : "";
+        await PutTrack(t, id);
         await carregarDadesTrack();
         setNewSong({ mode: "none" });
     }
 
     async function erase(t: TrackCreate) {
+
         const id = newSong.mode === "delete" ? newSong.song.id : "";
-        await DeleteTrack(t,id);
+        await DeleteTrack(t, id);
         await carregarDadesTrack();
         setNewSong({ mode: "none" });
     }
@@ -86,7 +93,7 @@ const SongManagement = () => {
                                 <title>List Songs</title>
                             </thead>
                             <tbody>
-                                <ListSongs tracks={tracks} edit={edit} onPlay={(selectedTrack) => getIncrementReproduction(selectedTrack.id)} setTrack={setTrack} />
+                                <ListSongs tracks={tracks} edit={edit} erase={erase2} onPlay={(selectedTrack) => getIncrementReproduction(selectedTrack.id)} setTrack={setTrack} />
                             </tbody>
                         </table>
                         : <></>
@@ -95,13 +102,13 @@ const SongManagement = () => {
             </main>
             {
                 newSong.mode === "new" ?
-                    <AddSongForm submit={ (t) => save(t)} />
+                    <AddSongForm submit={(t) => save(t)} />
                     : newSong.mode === "edit" ?
                         <AddSongForm submit={(t) => update(t)} song={newSong.song} />
                         : newSong.mode === "delete" ?
                             <AddSongForm submit={(t) => erase(t)} song={newSong.song} />
-                            : <button onClick={addSong}>nove</button> 
-                        
+                            : <button onClick={addSong}>nove</button>
+
             }
         </>
     )

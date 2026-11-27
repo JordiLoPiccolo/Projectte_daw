@@ -8,18 +8,19 @@ import { useLocation } from "react-router";
 const SongRow = (props: SongRowProps) => {
     const { pathname } = useLocation();
     const currentRoute = pathname.toLowerCase();
-
+    const song: Track = {
+        id: props.id,
+        title: props.title,
+        artist: props.artist,
+        artist_id: props.artist_id,
+        duration: props.duration
+    }
     function editar() {
-
-        const song: Track = {
-            id: props.id,
-            title: props.title,
-            artist: props.artist,
-            artist_id: props.artist_id,
-            duration: props.duration
-        }
-
         props.edit(song);
+       
+    }
+    function borrar() {
+        props.erase(song);
     }
 
     return (
@@ -30,6 +31,7 @@ const SongRow = (props: SongRowProps) => {
                 <td><b>Durada</b>: {formatDuracio(props.duration)}</td>
                 {currentRoute === "/play" && <td><button type="button" onClick={props.onPlay}>Play</button></td>}
                 {currentRoute === "/songmanagement" && <td><button type="button" onClick={editar}>Edit</button></td>}
+                {currentRoute === "/songmanagement" && <td><button type="button" onClick={borrar}>Borrar</button></td>}
             </tr>
         </>
     )
