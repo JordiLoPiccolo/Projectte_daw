@@ -1,8 +1,7 @@
-import type { TrackCreate } from "../../../APIManagement/Tracks/Interfaces/TrackCreate";
-+
+import type { UserCreate } from "../../../APIManagement/Users/Interfaces/UserCreate";
 import type { User } from "../../../Model/User";
 
-export interface AddSongFormProps{
+export interface AddUserFormProps{
 
     submit: (t: UserCreate) => void;
     user?: User;

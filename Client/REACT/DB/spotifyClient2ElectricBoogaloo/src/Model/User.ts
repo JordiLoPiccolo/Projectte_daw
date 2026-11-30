@@ -1,3 +1,4 @@
 export interface User {
-    nom: string;
+    email: string;
+    country: string;
 }

@@ -1,4 +1,4 @@
-export interface GETUser {
+export interface UserCreate {
     email: string;
     country: string;
 }

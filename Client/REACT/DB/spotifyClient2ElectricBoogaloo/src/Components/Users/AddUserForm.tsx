@@ -1,11 +1,11 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import { ENV } from "../../Config/env";
-import type { GETArtist } from "../../APIManagement/Artists/Interface/Artist";
-import type { TrackCreate } from "../../APIManagement/Tracks/Interfaces/TrackCreate";
 import type { GETCountry } from "../../APIManagement/Country/interfaces/Country";
+import type { AddUserFormProps } from "./Types/AddUserFormProps";
+import type { UserCreate } from "../../APIManagement/Users/Interfaces/UserCreate";
 
 
-const AddUserFrom = () => {
+const AddUserFrom = (props:AddUserFormProps) => {
 
     const [countries, setCountry] = useState<GETCountry[]>([]);
 
@@ -59,7 +59,7 @@ const AddUserFrom = () => {
                                 ?
                                 <select
                                 name="country"
-                                defaultValue={props.user?.country_id}
+                                defaultValue={props.user?.country}
                                 required >
                                 {
                                     countries.map(
