@@ -2,6 +2,7 @@ import { useEffect, useState, type SubmitEvent } from "react";
 import { ENV } from "../../Config/env";
 import type { GETArtist } from "../../APIManagement/Artists/Interface/Artist";
 import type { TrackCreate } from "../../APIManagement/Tracks/Interfaces/TrackCreate";
+import type { GETCountry } from "../../APIManagement/Country/interfaces/Country";
 
 
 const AddUserFrom = () => {
@@ -11,7 +12,7 @@ const AddUserFrom = () => {
      async function carregarDadesCountries() {
     
             const resposta: Response = await fetch(`${ENV.API_BASE_URL}/countries`);
-            const listCouuntry: GETCountry[] = await resposta.json() as GETCountry[];
+            const listCountry: GETCountry[] = await resposta.json() as GETCountry[];
             setCountry(listCountry);
         }  
     
