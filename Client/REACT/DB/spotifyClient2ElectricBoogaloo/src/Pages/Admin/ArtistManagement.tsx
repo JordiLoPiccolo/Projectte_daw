@@ -1,47 +1,35 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import { ENV } from "../../Config/env";
+import type { GETCountry } from "../../APIManagement/Country/interfaces/Country";
+import type { GETArtist } from "../../APIManagement/Artists/Interface/Artist";
+import type { Artist } from "../../Model/Artist";
 
-interface UserRecord {
-    id: string;
-    email: string;
-    country_id: string;
-}
-
-interface Country {
-    id: string;
-    name: string;
-}
-
-interface UserForm {
-    email: string;
-    country: string;
-}
 
 type FormMode =
     | { mode: "none" }
     | { mode: "new" }
-    | { mode: "edit"; user: UserRecord };
+    | { mode: "edit"; artist: GETArtist };
 
-const UserManagement = () => {
-    const [users, setUsers] = useState<UserRecord[]>([]);
-    const [countries, setCountries] = useState<Country[]>([]);
+const ArtistManagement = () => {
+    const [artists, setArtists] = useState<GETArtist[]>([]);
+    const [countries, setCountries] = useState<GETCountry[]>([]);
     const [formMode, setFormMode] = useState<FormMode>({ mode: "none" });
     const [error, setError] = useState("");
 
 
     async function carregarDades() {
-        const [usersResponse, countriesResponse] = await Promise.all([
-            fetch(`${ENV.API_BASE_URL}/users`),
+        const [artistsResponse, countriesResponse] = await Promise.all([
+            fetch(`${ENV.API_BASE_URL}/artists`),
             fetch(`${ENV.API_BASE_URL}/countries`)
         ]);
 
-        if (!usersResponse.ok || !countriesResponse.ok) {
-            throw new Error("No s'han pogut carregar els usuaris o els països.");
+        if (!artistsResponse.ok || !countriesResponse.ok) {
+            throw new Error("No s'han pogut carregar els artistes o els països.");
         }
 
-        const userList: UserRecord[] = await usersResponse.json() as UserRecord[];
-        const countryList: Country[] = await countriesResponse.json() as Country[];
-        setUsers(userList);
+        const artistList: GETArtist[] = await artistsResponse.json() as GETArtist[];
+        const countryList: GETCountry[] = await countriesResponse.json() as GETCountry[];
+        setArtists(artistList);
         setCountries(countryList);
     }
 
@@ -51,25 +39,25 @@ const UserManagement = () => {
         });
     }, []);
 
-    function edit(user: UserRecord) {
-        setFormMode({ mode: "edit", user });
+    function edit(artist: GETArtist) {
+        setFormMode({ mode: "edit", artist: artist });
         setError("");
     }
 
-    async function save(user: UserForm) {
+    async function save(artist: Artist) {
         const isEditing = formMode.mode === "edit";
         const url = isEditing
-            ? `${ENV.API_BASE_URL}/users/${formMode.user.id}`
-            : `${ENV.API_BASE_URL}/users`;
+            ? `${ENV.API_BASE_URL}/artists/${formMode.artist.id}`
+            : `${ENV.API_BASE_URL}/artists`;
         const response = await fetch(url, {
             method: isEditing ? "PUT" : "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(user)
+            body: JSON.stringify(artist)
         });
 
         if (!response.ok) {
             const details = await response.text();
-            throw new Error(details || "No s'ha pogut desar l'usuari.");
+            throw new Error(details || "No s'ha pogut desar l'artista.");
         }
 
         await carregarDades();
@@ -80,60 +68,74 @@ const UserManagement = () => {
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
-        const user: UserForm = {
-            email: String(formData.get("email") ?? "").trim(),
+        const artist: Artist = {
+            name: String(formData.get("name") ?? "").trim(),
+            pseudonym: String(formData.get("pseudonym") ?? "").trim(),
             country: String(formData.get("country") ?? "")
         };
 
         try {
-            await save(user);
+            await save(artist);
         } catch (saveError: unknown) {
-            setError(saveError instanceof Error ? saveError.message : "Error desant l'usuari.");
+            setError(saveError instanceof Error ? saveError.message : "Error desant l'artist.");
         }
     }
 
     return (
         <main>
-            <h1>Gestió d'usuaris</h1>
+            <h1>Gestió d'Artistes</h1>
             {error && <p role="alert">{error}</p>}
 
-            {users.length > 0 ? (
+            {artists.length > 0 ? (
                 <table>
                     <thead>
                         <tr>
-                            <th>Email</th>
+                            <th>Nom</th>
+                            <th>Pseudonym</th>
                             <th>País</th>
                             <th></th>
                         </tr>
                     </thead>
                     <tbody>
-                        {users.map((user) => (
-                            <tr key={user.id}>
-                                <td>{user.email}</td>
+                        {artists.map((artist) => (
+                            <tr key={artist.id}>
+                                <td>{artist.name}</td>
+                                <td>{artist.pseudonym}</td>
                                 <td>
-                                    {countries.find((country) => country.id === user.country_id)?.name
-                                        ?? user.country_id}
+                                    {countries.find((country) => country.id === artist.country_id)?.name
+                                        ?? artist.country_id}
                                 </td>
-                                <td><button onClick={() => edit(user)}>Edita</button></td>
+                                <td><button onClick={() => edit(artist)}>Edita</button></td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
             ) : (
-                <p>No hi ha usuaris.</p>
+                <p>No hi ha artist.</p>
             )}
 
             {formMode.mode !== "none" ? (
                 <>
-                    <h2>{formMode.mode === "edit" ? "Editar usuari" : "Afegir usuari"}</h2>
+                    <h2>{formMode.mode === "edit" ? "Editar artist" : "Afegir artist"}</h2>
                     <form onSubmit={handleSubmit}>
                         <p>
                             <label>
-                                Email:
+                                Nom:
                                 <input
-                                    type="email"
-                                    name="email"
-                                    defaultValue={formMode.mode === "edit" ? formMode.user.email : ""}
+                                    type="name"
+                                    name="name"
+                                    defaultValue={formMode.mode === "edit" ? formMode.artist.name : ""}
+                                    required
+                                />
+                            </label>
+                        </p>
+                        <p>
+                            <label>
+                                Pseudonym:
+                                <input
+                                    type="Pseudonym"
+                                    name="Pseudonym"
+                                    defaultValue={formMode.mode === "edit" ? formMode.artist.pseudonym : ""}
                                     required
                                 />
                             </label>
@@ -143,7 +145,7 @@ const UserManagement = () => {
                                 País:
                                 <select
                                     name="country"
-                                    defaultValue={formMode.mode === "edit" ? formMode.user.country_id : ""}
+                                    defaultValue={formMode.mode === "edit" ? formMode.artist.country_id : ""}
                                     required
                                 >
                                     <option value="" disabled>Selecciona un país</option>
@@ -164,11 +166,11 @@ const UserManagement = () => {
                     setFormMode({ mode: "new" });
                     setError("");
                 }}>
-                    Afegeix usuari
+                    Afegeix artista
                 </button>
             )}
         </main>
     );
 };
 
-export default UserManagement;
+export default ArtistManagement;
