@@ -14,7 +14,7 @@ export async function getAllUsers(): Promise<UserBD[]> {
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
 
-    const queryText: string = `Select * from User`;
+    const queryText: string = `Select * from [User]`;
 
     const result: IResult<UserBD> = await request.query(queryText);
 
@@ -27,7 +27,7 @@ export async function getUserById(id: string
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
 
-    const queryText: string = `Select * from User Where User.id = @id`;
+    const queryText: string = `Select * from [User] Where [User].id = @id`;
     request.input("id", sql.UniqueIdentifier, id);
 
     const result: IResult<UserBD> = await request.query(queryText);
@@ -60,7 +60,7 @@ export async function createUser(user: User): Promise<SuccessService | ErrorServ
 
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
-    const queryText: string = `INSERT INTO USER(email,country_id) 
+    const queryText: string = `INSERT INTO [User](email,country_id)
         VALUES(@email,@country_id)`;
 
     request.input("email", sql.NVarChar, user.email);
@@ -81,8 +81,8 @@ export async function putUser(track: UserBD, id: string | string[]): Promise<Put
 
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
-    const queryText: string = `UPDATE USER SET country_id=@country_id,email=@email)
-        WHERE user.id=@id `;
+    const queryText: string = `UPDATE [User] SET country_id=@country_id,email=@email
+        WHERE [User].id=@id `;
 
     request.input("country_id", sql.UniqueIdentifier, track.country);
     request.input("email", sql.NVarChar, track.email);
@@ -105,7 +105,7 @@ export async function deleteUser(id: string | string[]): Promise<DeleteSuccessSe
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
 
-    const queryText: string = `Delete from User Where User.id = @id`;
+    const queryText: string = `Delete from [User] Where [User].id = @id`;
     request.input("id", sql.UniqueIdentifier, id);
 
     const result: IResult<UserBD> = await request.query(queryText);

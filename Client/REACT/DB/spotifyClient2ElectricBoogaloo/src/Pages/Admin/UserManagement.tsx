@@ -28,6 +28,7 @@ const UserManagement = () => {
     const [formMode, setFormMode] = useState<FormMode>({ mode: "none" });
     const [error, setError] = useState("");
 
+
     async function carregarDades() {
         const [usersResponse, countriesResponse] = await Promise.all([
             fetch(`${ENV.API_BASE_URL}/users`),
