@@ -115,63 +115,7 @@ const ArtistManagement = () => {
                     </tbody>
                 </table>
             ) : (
-                <p>No hi ha artist.</p>
-            )}
-
-            {formMode.mode !== "none" ? (
-                <>
-                    <h2>{formMode.mode === "edit" ? "Editar artist" : "Afegir artist"}</h2>
-                    <form onSubmit={handleSubmit}>
-                        <p>
-                            <label>
-                                Nom:
-                                <input
-                                    type="name"
-                                    name="name"
-                                    defaultValue={formMode.mode === "edit" ? formMode.artist.name : ""}
-                                    required
-                                />
-                            </label>
-                        </p>
-                        <p>
-                            <label>
-                                Pseudonym:
-                                <input
-                                    type="name"
-                                    name="pseudonym"
-                                    defaultValue={formMode.mode === "edit" ? formMode.artist.pseudonym : ""}
-                                    required
-                                />
-                            </label>
-                        </p>
-                        <p>
-                            <label>
-                                País:
-                                <select
-                                    name="country"
-                                    defaultValue={formMode.mode === "edit" ? formMode.artist.country_id : ""}
-                                    required
-                                >
-                                    <option value="" disabled>Selecciona un país</option>
-                                    {countries.map((country) => (
-                                        <option key={country.id} value={country.id}>{country.name}</option>
-                                    ))}
-                                </select>
-                            </label>
-                        </p>
-                        <button type="submit">Desa</button>
-                        <button type="button" onClick={() => setFormMode({ mode: "none" })}>
-                            Cancel·la
-                        </button>
-                    </form>
-                </>
-            ) : (
-                <button onClick={() => {
-                    setFormMode({ mode: "new" });
-                    setError("");
-                }}>
-                    Afegeix artista
-                </button>
+                <p>No hi ha Users.</p>
             )}
         </main>
     );
