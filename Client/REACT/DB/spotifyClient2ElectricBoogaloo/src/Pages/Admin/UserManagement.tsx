@@ -1,15 +1,15 @@
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useEffect, useState } from "react";
 import { ENV } from "../../Config/env";
 import type { GETCountry } from "../../APIManagement/Country/interfaces/Country";
-import type { GETArtist } from "../../APIManagement/Artists/Interface/Artist";
-import type { Artist } from "../../Model/Artist";
+import type { GETUser } from "../../APIManagement/Users/Interfaces/User";
+import type { User } from "../../Model/User";
 
 
 type FormMode =
     | { mode: "none" };
 
 const ArtistManagement = () => {
-    const [artists, setArtists] = useState<GETArtist[]>([]);
+    const [users, setUsers] = useState<GETUser[]>([]);
     const [countries, setCountries] = useState<GETCountry[]>([]);
     const [formMode, setFormMode] = useState<FormMode>({ mode: "none" });
     const [error, setError] = useState("");
@@ -25,9 +25,9 @@ const ArtistManagement = () => {
             throw new Error("No s'han pogut carregar els users o els països.");
         }
 
-        const artistList: GETArtist[] = await UsersResponse.json() as GETArtist[];
+        const UserList: GETUser[] = await UsersResponse.json() as GETUser[];
         const countryList: GETCountry[] = await countriesResponse.json() as GETCountry[];
-        setArtists(artistList);
+        setUsers(UserList);
         setCountries(countryList);
     }
 
@@ -37,50 +37,9 @@ const ArtistManagement = () => {
         });
     }, []);
 
-    function edit(artist: GETArtist) {
-        setFormMode({ mode: "edit", artist: artist });
-        setError("");
-    }
-
-    async function update(artist: Artist) {
-        await save(artist);
-    }
-
-    async function save(artist: Artist) {
-        const isEditing = formMode.mode === "edit";
-        const url = isEditing
-            ? `${ENV.API_BASE_URL}/artists/${formMode.artist.id}`
-            : `${ENV.API_BASE_URL}/artists`;
-        const response = await fetch(url, {
-            method: isEditing ? "PUT" : "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(artist)
-        });
-
-        if (!response.ok) {
-            const details = await response.text();
-            throw new Error(details || "No s'ha pogut desar l'artista.");
-        }
-
+async function erase(t: User) {
+        await DeleteUser(t);
         await carregarDades();
-        setFormMode({ mode: "none" });
-        setError("");
-    }
-    async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-        event.preventDefault();
-        const formData = new FormData(event.currentTarget);
-        const artist: Artist = {
-            name: String(formData.get("name") ?? "").trim(),
-            pseudonym: String(formData.get("pseudonym") ?? "").trim(),
-            country_id: String(formData.get("country") ?? "")
-        };
-
-        try {
-            if (formMode.mode === "edit") await update(artist);
-            else await save(artist);
-        } catch (saveError: unknown) {
-            setError(saveError instanceof Error ? saveError.message : "Error desant l'artist.");
-        }
     }
 
     return (
@@ -88,7 +47,7 @@ const ArtistManagement = () => {
             <h1>Gestió d'Artistes</h1>
             {error && <p role="alert">{error}</p>}
 
-            {artists.length > 0 ? (
+            {users.length > 0 ? (
                 <table>
                     <thead>
                         <tr>
@@ -98,15 +57,15 @@ const ArtistManagement = () => {
                         </tr>
                     </thead>
                     <tbody>
-                        {artists.map((artist) => (
-                            <tr key={artist.id}>
-                                <td>{artist.name}</td>
-                                <td>{artist.pseudonym}</td>
+                        {users.map((user) => (
+                            <tr key={user.id}>
+                                <td>{user.email}</td>
+                               
                                 <td>
-                                    {countries.find((country) => country.id === artist.country_id)?.name
-                                        ?? artist.country_id}
+                                    {countries.find((country) => country.id === user.country_id)?.name
+                                        ?? user.country_id}
                                 </td>
-                                <td><button onClick={() => edit(artist)}>Edita</button></td>
+                                <td><button onClick={() => erase(user)}>Borra</button></td>
                             </tr>
                         ))}
                     </tbody>
