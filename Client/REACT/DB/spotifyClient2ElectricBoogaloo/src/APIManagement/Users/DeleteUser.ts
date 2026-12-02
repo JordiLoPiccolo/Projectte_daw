@@ -3,7 +3,7 @@ import type { User } from "../../Model/User";
 
 export async function DeleteUser(User: User) {
 
-    const response: Response = await fetch(`${ENV.API_BASE_URL}/tracks/${User.id}`, {
+    const response: Response = await fetch(`${ENV.API_BASE_URL}/users/${User.id}`, {
         method: "DELETE",
         headers: {
             "Content-type": "application/json"

@@ -6,7 +6,7 @@ import type { User } from "../../Model/User";
 import { DeleteUser } from "../../APIManagement/Users/DeleteUser";
 
 
-const ArtistManagement = () => {
+const UserManagement = () => {
     const [users, setUsers] = useState<GETUser[]>([]);
     const [countries, setCountries] = useState<GETCountry[]>([]);
     
@@ -42,7 +42,7 @@ async function erase(t: User) {
 
     return (
         <main>
-            <h1>Gestió d'Artistes</h1>
+            <h1>Gestió Users</h1>
             {error && <p role="alert">{error}</p>}
 
             {users.length > 0 ? (
@@ -75,4 +75,4 @@ async function erase(t: User) {
     );
 };
 
-export default ArtistManagement;
+export default UserManagement;
