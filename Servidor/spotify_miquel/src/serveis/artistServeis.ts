@@ -84,7 +84,7 @@ export async function putArtist(artist: ArtistBD, id: string | string[]): Promis
 
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
-    const queryText: string = `UPDATE Artist SET name=@name,pseudonym=@pseudonym,country_id=@country_id)
+    const queryText: string = `UPDATE Artist SET name=@name,pseudonym=@pseudonym,country_id=@country_id
         WHERE artist.id=@id `;
 
     request.input("name", sql.NVarChar, title);

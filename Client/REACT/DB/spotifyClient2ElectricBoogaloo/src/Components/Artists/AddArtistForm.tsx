@@ -34,7 +34,7 @@ const AddArtistForm = (props: AddArtistFormProps) => {
             pseudonym: String(dades.get("pseudonym") ?? "").trim(),
             country_id: String(dades.get("country") ?? "")
         };
-        console.log(artist);
+   
 
         await props.submit(artist);
 
@@ -58,7 +58,7 @@ const AddArtistForm = (props: AddArtistFormProps) => {
                     <label>
                         Pseudonym:
                         <input
-                            type="pseudonym"
+                            type="name"
                             name="pseudonym"
                             defaultValue={props.artist?.pseudonym}
                             required />

@@ -44,6 +44,10 @@ const ArtistManagement = () => {
         setError("");
     }
 
+    async function update(artist: Artist) {
+        await save(artist);
+    }
+
     async function save(artist: Artist) {
         const isEditing = formMode.mode === "edit";
         const url = isEditing
@@ -64,7 +68,6 @@ const ArtistManagement = () => {
         setFormMode({ mode: "none" });
         setError("");
     }
-
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
@@ -75,7 +78,8 @@ const ArtistManagement = () => {
         };
 
         try {
-            await save(artist);
+            if (formMode.mode === "edit") await update(artist);
+            else await save(artist);
         } catch (saveError: unknown) {
             setError(saveError instanceof Error ? saveError.message : "Error desant l'artist.");
         }
