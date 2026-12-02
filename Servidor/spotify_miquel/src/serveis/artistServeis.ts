@@ -53,11 +53,11 @@ export async function getArtistById(id: string
 
 export async function createArtist(artist: Artist): Promise<SuccessService | ErrorService> {
 
-    if (!isValidArtist(artist)) {
+    if (!await isValidArtist(artist)) {
         return { success: false, code: 400, message: "fuck you" };
     }
 
-    const title: string = artist.rName.trim().replace(/\s+/g, " ");
+    const title: string = artist.rName;
 
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
@@ -76,7 +76,7 @@ export async function createArtist(artist: Artist): Promise<SuccessService | Err
 }
 
 export async function putArtist(artist: ArtistBD, id: string | string[]): Promise<PutSuccessService<Response>| ErrorService> {
-    if (!isValidArtist(artist)) {
+    if (!await isValidArtist(artist)) {
         return { success: false, code: 400, message: "fuck you" };
     }
 
