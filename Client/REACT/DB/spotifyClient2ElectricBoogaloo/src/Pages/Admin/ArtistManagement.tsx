@@ -133,8 +133,8 @@ const ArtistManagement = () => {
                             <label>
                                 Pseudonym:
                                 <input
-                                    type="Pseudonym"
-                                    name="Pseudonym"
+                                    type="name"
+                                    name="pseudonym"
                                     defaultValue={formMode.mode === "edit" ? formMode.artist.pseudonym : ""}
                                     required
                                 />

@@ -34,6 +34,7 @@ const AddArtistForm = (props: AddArtistFormProps) => {
             pseudonym: String(dades.get("pseudonym") ?? "").trim(),
             country_id: String(dades.get("country") ?? "")
         };
+        console.log(artist);
 
         await props.submit(artist);
 
@@ -83,7 +84,7 @@ const AddArtistForm = (props: AddArtistFormProps) => {
                                 </select>
                                 : <>Cagant els paisos</>
                         }
-                        <button>Add</button>
+                        
                     </label>
 
                 </p>

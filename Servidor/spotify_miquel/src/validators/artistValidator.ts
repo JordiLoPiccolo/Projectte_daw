@@ -6,7 +6,7 @@ export async function isValidArtist(artist: Artist): Promise<boolean> {
     if (!artist) {
         return false;
     }
-
+    console.log(artist);
     if (artist.pseudonym === null || artist.name === null || artist.country_id === null) {
         return false
     }
