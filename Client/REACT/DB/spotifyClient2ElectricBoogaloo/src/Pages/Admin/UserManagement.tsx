@@ -6,9 +6,7 @@ import type { Artist } from "../../Model/Artist";
 
 
 type FormMode =
-    | { mode: "none" }
-    | { mode: "new" }
-    | { mode: "edit"; artist: GETArtist };
+    | { mode: "none" };
 
 const ArtistManagement = () => {
     const [artists, setArtists] = useState<GETArtist[]>([]);
@@ -18,16 +16,16 @@ const ArtistManagement = () => {
 
 
     async function carregarDades() {
-        const [artistsResponse, countriesResponse] = await Promise.all([
-            fetch(`${ENV.API_BASE_URL}/artists`),
+        const [UsersResponse, countriesResponse] = await Promise.all([
+            fetch(`${ENV.API_BASE_URL}/users`),
             fetch(`${ENV.API_BASE_URL}/countries`)
         ]);
 
-        if (!artistsResponse.ok || !countriesResponse.ok) {
-            throw new Error("No s'han pogut carregar els artistes o els països.");
+        if (!UsersResponse.ok || !countriesResponse.ok) {
+            throw new Error("No s'han pogut carregar els users o els països.");
         }
 
-        const artistList: GETArtist[] = await artistsResponse.json() as GETArtist[];
+        const artistList: GETArtist[] = await UsersResponse.json() as GETArtist[];
         const countryList: GETCountry[] = await countriesResponse.json() as GETCountry[];
         setArtists(artistList);
         setCountries(countryList);
@@ -94,8 +92,7 @@ const ArtistManagement = () => {
                 <table>
                     <thead>
                         <tr>
-                            <th>Nom</th>
-                            <th>Pseudonym</th>
+                            <th>email</th>
                             <th>País</th>
                             <th></th>
                         </tr>
