@@ -71,7 +71,7 @@ const AddArtistForm = (props: AddArtistFormProps) => {
                                 ?
                                 <select
                                     name="country"
-                                    defaultValue={props.artist?.country}
+                                    defaultValue={props.artist?.country_id}
                                     required >
                                     {
                                         countries.map(

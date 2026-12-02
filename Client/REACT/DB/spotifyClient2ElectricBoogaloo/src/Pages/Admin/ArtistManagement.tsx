@@ -71,7 +71,7 @@ const ArtistManagement = () => {
         const artist: Artist = {
             name: String(formData.get("name") ?? "").trim(),
             pseudonym: String(formData.get("pseudonym") ?? "").trim(),
-            country: String(formData.get("country") ?? "")
+            country_id: String(formData.get("country") ?? "")
         };
 
         try {

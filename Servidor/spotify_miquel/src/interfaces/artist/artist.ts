@@ -1,7 +1,7 @@
 import { Country } from "../countries/country";
 
 export interface Artist {
-    aName: string,
-    rName: string,
-    country: string;
+    pseudonym: string,
+    name: string,
+    country_id: string;
 }

@@ -57,7 +57,7 @@ export async function createArtist(artist: Artist): Promise<SuccessService | Err
         return { success: false, code: 400, message: "fuck you" };
     }
 
-    const title: string = artist.rName;
+    const title: string = artist.name;
 
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
@@ -65,8 +65,8 @@ export async function createArtist(artist: Artist): Promise<SuccessService | Err
         VALUES(@name,@pseudonym,@country_id)`;
 
     request.input("name", sql.NVarChar, title);
-    request.input("pseudonym", sql.NVarChar, artist.aName);
-    request.input("country_id", sql.UniqueIdentifier, artist.country);
+    request.input("pseudonym", sql.NVarChar, artist.pseudonym);
+    request.input("country_id", sql.UniqueIdentifier, artist.country_id);
 
     const result: IResult<number> = await request.query(queryText);
 
@@ -75,12 +75,12 @@ export async function createArtist(artist: Artist): Promise<SuccessService | Err
 
 }
 
-export async function putArtist(artist: ArtistBD, id: string | string[]): Promise<PutSuccessService<Response>| ErrorService> {
+export async function putArtist(artist: ArtistBD, id: string | string[]): Promise<PutSuccessService<Response> | ErrorService> {
     if (!await isValidArtist(artist)) {
         return { success: false, code: 400, message: "fuck you" };
     }
 
-    const title: string = artist.rName.trim().replace(/\s+/g, " ");
+    const title: string = artist.name.trim().replace(/\s+/g, " ");
 
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
@@ -88,8 +88,8 @@ export async function putArtist(artist: ArtistBD, id: string | string[]): Promis
         WHERE artist.id=@id `;
 
     request.input("name", sql.NVarChar, title);
-    request.input("pseudonym", sql.NVarChar, artist.aName);
-    request.input("country_id", sql.UniqueIdentifier, artist.country);
+    request.input("pseudonym", sql.NVarChar, artist.pseudonym);
+    request.input("country_id", sql.UniqueIdentifier, artist.country_id);
     request.input("id", sql.UniqueIdentifier, id);
 
     const result: IResult<number> = await request.query(queryText);
