@@ -5,38 +5,38 @@ import type { AddUserFormProps } from "./Types/AddUserFormProps";
 import type { UserCreate } from "../../APIManagement/Users/Interfaces/UserCreate";
 
 
-const AddUserFrom = (props:AddUserFormProps) => {
+const AddUserFrom = (props: AddUserFormProps) => {
 
     const [countries, setCountry] = useState<GETCountry[]>([]);
 
-     async function carregarDadesCountries() {
-    
-            const resposta: Response = await fetch(`${ENV.API_BASE_URL}/countries`);
-            const listCountry: GETCountry[] = await resposta.json() as GETCountry[];
-            setCountry(listCountry);
-        }  
-    
-        useEffect(
-            () => {
-                carregarDadesCountries();
-    
-            }, []
-        );
-        
+    async function carregarDadesCountries() {
+
+        const resposta: Response = await fetch(`${ENV.API_BASE_URL}/countries`);
+        const listCountry: GETCountry[] = await resposta.json() as GETCountry[];
+        setCountry(listCountry);
+    }
+
+    useEffect(
+        () => {
+            carregarDadesCountries();
+
+        }, []
+    );
+
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
 
         const dades = new FormData(event.currentTarget);
-        
+
         const user: UserCreate = {
             email: String(dades.get("email") ?? "").trim(),
             country: String(dades.get("country") ?? "").trim(),
         };
-       
+
         await props.submit(user);
-        
+
     }
-    
+
     return (
         <>
             <h1>Afegir User</h1>
@@ -48,7 +48,7 @@ const AddUserFrom = (props:AddUserFormProps) => {
                             type="text"
                             name="email"
                             defaultValue={props.user?.email}
-                            required/>
+                            required />
                     </label>
                 </p>
                 <p>
@@ -58,24 +58,24 @@ const AddUserFrom = (props:AddUserFormProps) => {
                             countries.length > 0
                                 ?
                                 <select
-                                name="country"
-                                defaultValue={props.user?.country}
-                                required >
-                                {
-                                    countries.map(
-                                         (a: GETCountry) => (
-                                             <option key={a.id} value={a.id}>{a.name}</option>
-                                         )
-                                     )    
-                                }
+                                    name="country"
+                                    defaultValue={props.user?.country_id}
+                                    required >
+                                    {
+                                        countries.map(
+                                            (a: GETCountry) => (
+                                                <option key={a.id} value={a.id}>{a.name}</option>
+                                            )
+                                        )
+                                    }
                                 </select>
-                                :<>Cagant els paisos</>
+                                : <>Cagant els paisos</>
                         }
-                        <button>Add</button> 
+                        <button>Add</button>
                     </label>
-                    
+
                 </p>
-                <button type="submit"> 
+                <button type="submit">
                     Desa
                 </button>
             </form>

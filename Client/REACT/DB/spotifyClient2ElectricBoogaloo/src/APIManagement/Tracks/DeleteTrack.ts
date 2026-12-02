@@ -1,6 +1,5 @@
 import { ENV } from "../../Config/env";
 import type { Track } from "../../Model/Track";
-import type { TrackCreate } from "./Interfaces/TrackCreate";
 
 
 export async function DeleteTrack(newTrack: Track) {

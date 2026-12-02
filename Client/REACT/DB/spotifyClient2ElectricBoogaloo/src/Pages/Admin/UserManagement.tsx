@@ -3,15 +3,13 @@ import { ENV } from "../../Config/env";
 import type { GETCountry } from "../../APIManagement/Country/interfaces/Country";
 import type { GETUser } from "../../APIManagement/Users/Interfaces/User";
 import type { User } from "../../Model/User";
+import { DeleteUser } from "../../APIManagement/Users/DeleteUser";
 
-
-type FormMode =
-    | { mode: "none" };
 
 const ArtistManagement = () => {
     const [users, setUsers] = useState<GETUser[]>([]);
     const [countries, setCountries] = useState<GETCountry[]>([]);
-    const [formMode, setFormMode] = useState<FormMode>({ mode: "none" });
+    
     const [error, setError] = useState("");
 
 
