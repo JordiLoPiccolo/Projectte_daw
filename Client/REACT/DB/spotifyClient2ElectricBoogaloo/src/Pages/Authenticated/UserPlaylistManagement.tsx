@@ -98,7 +98,7 @@ const UserPlaylistManagement = () => {
         await carregarDades();
         setError("");
     }
-    async function erasePlaylistTrack(playlistTrack: GETPlaylistTracks) {
+    async function erasePlaylistTrack(playlistTrack: GETPlaylistTracks) { 
         const response = await fetch(`${ENV.API_BASE_URL}/playlistTracks/${playlistTrack.track_id 's'ha d'ajuntar amb playlist Id . Plora'}`, {
             method: "DELETE"
         });
