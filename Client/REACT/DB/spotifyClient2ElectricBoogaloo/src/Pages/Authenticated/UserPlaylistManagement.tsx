@@ -17,7 +17,7 @@ const UserPlaylistManagement = () => {
     const [playlistTracks, setPlaylistTracks] = useState<GETPlaylistTracks[]>([]);
     const [tracks, setTracks] = useState<GETTrack[]>([]);
     const [formMode, setFormMode] = useState<FormMode>({ mode: "none" });
-   
+    const [error, setError] = useState("");
 
     async function carregarDades() {
         const [usersResponse, playlistsResponse, playlistTracksResponse, tracksResponse] = await Promise.all([
@@ -53,8 +53,7 @@ const UserPlaylistManagement = () => {
         });
     }, []);
 
-
-    function addSong() {
+function addSong() {
         setNewSong({ mode: "new" });
     }
 
@@ -64,7 +63,7 @@ const UserPlaylistManagement = () => {
             song: t
         });
     }
-
+  
 
     async function save(t: TrackCreate) {
         await PostTrack(t);
@@ -83,40 +82,119 @@ const UserPlaylistManagement = () => {
         await DeleteTrack(t);
         await carregarDadesTrack();
     }
-
+    
     return (
-        <>
-            <main>
-                <h1>Llistat de cancons</h1>
+        <main>
+            <h1>Gestió de les meves playlists</h1>
+            {error && <p role="alert">{error}</p>}
 
-                {
-                    tracks.length > 0 ?
-                        <table>
-                            <thead>
-                                <title>List Songs</title>
-                            </thead>
-                            <tbody>
-                                <ListSongs tracks={tracks} edit={edit} erase={(t) => erase(t)} onPlay={(selectedTrack) => getIncrementReproduction(selectedTrack.id)} setTrack={setTrack} />
-                            </tbody>
-                        </table>
-                        : <></>
-                }
+            <label>
+                Usuari:
+                <select
+                    value={selectedUserId}
+                    onChange={(event) => {
+                        setSelectedUserId(event.target.value);
+                        setFormMode({ mode: "none" });
+                        setError("");
+                    }}
+                    disabled={users.length === 0}
+                >
+                    {users.length === 0 && <option value="">No hi ha usuaris</option>}
+                    {users.map((user) => (
+                        <option key={user.id} value={user.id}>{user.email}</option>
+                    ))}
+                </select>
+            </label>
 
-            </main>
-            {
-                newSong.mode === "new" ?
-                    <AddSongForm submit={(t) => save(t)} />
-                    : newSong.mode === "edit" ?
-                        <AddSongForm submit={(t) => update(t)} song={newSong.song} />
+            {userPlaylists.length > 0 ? (
+                <section>
+                    {userPlaylists.map((playlist) => {
+                        const playlistSongs = playlistTracks.filter(
+                            (playlistTrack) => playlistTrack.playlist_id === playlist.id
+                        );
 
-                        : <button onClick={addSong}>nove</button>
+                        return (
+                            <article key={playlist.id}>
+                                <h2>{playlist.title}</h2>
+                                <button type="button" onClick={() => {
+                                    setFormMode({ mode: "edit", playlist });
+                                    setError("");
+                                }}>
+                                    Edita
+                                </button>
+                                <button type="button" onClick={() => {
+                                    erasePlaylist(playlist).catch((deleteError: unknown) => {
+                                        setError(deleteError instanceof Error
+                                            ? deleteError.message
+                                            : "Error eliminant la playlist.");
+                                    });
+                                }}>
+                                    Elimina playlist
+                                </button>
+                                {playlistSongs.length > 0 ? (
+                                    <ul>
+                                        {playlistSongs.map((playlistTrack) => {
+                                            const track = tracks.find((item) => item.id === playlistTrack.track_id);
+                                            return (
+                                                <li key={playlistTrack.track_id}>
+                                                    <span>{track?.title ?? playlistTrack.track_id}</span>
+                                                    <button type="button" onClick={() => {
+                                                        erasePlaylistTrack(playlistTrack).catch((deleteError: unknown) => {
+                                                            setError(deleteError instanceof Error
+                                                                ? deleteError.message
+                                                                : "Error eliminant la cançó.");
+                                                        });
+                                                    }}>
+                                                        Elimina de la playlist
+                                                    </button>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                ) : (
+                                    <p>Aquesta playlist encara no té cançons.</p>
+                                )}
+                            </article>
+                        );
+                    })}
+                </section>
+            ) : (
+                <p>Aquest usuari encara no té playlists.</p>
+            )}
 
-            }
-
-        </>
-    )
-}
-
-export default SongManagement;
+            {formMode.mode !== "none" ? (
+                <>
+                    <h2>{formMode.mode === "edit" ? "Editar playlist" : "Crear playlist"}</h2>
+                    <form onSubmit={handleSubmit}>
+                        <label>
+                            Títol:
+                            <input
+                                type="text"
+                                name="title"
+                                defaultValue={formMode.mode === "edit" ? formMode.playlist.title : ""}
+                                required
+                            />
+                        </label>
+                        <button type="submit">Desa</button>
+                        <button type="button" onClick={() => setFormMode({ mode: "none" })}>
+                            Cancel·la
+                        </button>
+                    </form>
+                </>
+            ) : (
+                <button
+                    type="button"
+                    disabled={!selectedUserId}
+                    onClick={() => {
+                        setFormMode({ mode: "new" });
+                        setError("");
+                    }}
+                >
+                    Crea playlist
+                </button>
+            )}
+        </main>
+    );
+};
 
 export default UserPlaylistManagement;
