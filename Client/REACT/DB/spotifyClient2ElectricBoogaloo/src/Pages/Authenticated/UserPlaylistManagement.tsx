@@ -1,44 +1,58 @@
-import { useEffect, useState } from "react";
-import ListSongs from "../../Components/Songs/ListSongs";
+import { useEffect, useState, type SubmitEvent } from "react";
+import type { GETPlaylist } from "../../APIManagement/Playlists/Interface/Playlist";
+import type { GETPlaylistTracks } from "../../APIManagement/PlaylistTrack/Interface/PlaylistTrack";
 import type { GETTrack } from "../../APIManagement/Tracks/Interfaces/Track";
-import type { TrackView } from "../../Components/Songs/Types/TrackView";
+import type { GETUser } from "../../APIManagement/Users/Interfaces/User";
 import { ENV } from "../../Config/env";
-import { getIncrementReproduction } from "../../Components/getIncrementReproduction";
-import AddSongForm from "../../Components/Songs/AddSongForm";
-import type { FormState } from "./Types/FormState";
-import type { Track } from "../../Model/Track";
-import type { TrackCreate } from "../../APIManagement/Tracks/Interfaces/TrackCreate";
-import { PostTrack } from "../../APIManagement/Tracks/PostTrack";
-import { PutTrack } from "../../APIManagement/Tracks/PutTrack";
-import { DeleteTrack } from "../../APIManagement/Tracks/DeleteTrack";
 
+type FormMode =
+    | { mode: "none" }
+    | { mode: "new" }
+    | { mode: "edit"; playlist: GETPlaylist };
 
-const SongManagement = () => {
-
+const UserPlaylistManagement = () => {
+    const [users, setUsers] = useState<GETUser[]>([]);
+    const [selectedUserId, setSelectedUserId] = useState("");
+    const [playlists, setPlaylists] = useState<GETPlaylist[]>([]);
+    const [playlistTracks, setPlaylistTracks] = useState<GETPlaylistTracks[]>([]);
     const [tracks, setTracks] = useState<GETTrack[]>([]);
-    const [newSong, setNewSong] = useState<FormState>({ mode: "none" });
-    const [track, setTrack] = useState<TrackView>(
-        {
-            ...tracks[Math.floor(Math.random() * tracks.length)],
-            reproduccions: Math.floor(Math.random() * 20000),
-            likes: {
-                like: false,
-                totalLikes: 0
-            },
-        });
-    async function carregarDadesTrack() {
+    const [formMode, setFormMode] = useState<FormMode>({ mode: "none" });
+   
 
-        const resposta: Response = await fetch(`${ENV.API_BASE_URL}/tracks`);
-        const listTrack: GETTrack[] = await resposta.json() as GETTrack[];
-        setTracks(listTrack);
+    async function carregarDades() {
+        const [usersResponse, playlistsResponse, playlistTracksResponse, tracksResponse] = await Promise.all([
+            fetch(`${ENV.API_BASE_URL}/users`),
+            fetch(`${ENV.API_BASE_URL}/playlists`),
+            fetch(`${ENV.API_BASE_URL}/playlistTracks`),
+            fetch(`${ENV.API_BASE_URL}/tracks`)
+        ]);
+
+        if (!usersResponse.ok || !playlistsResponse.ok || !playlistTracksResponse.ok || !tracksResponse.ok) {
+            throw new Error("No s'han pogut carregar les dades de les playlists.");
+        }
+
+        const [userList, playlistList, playlistTrackList, trackList] = await Promise.all([
+            usersResponse.json() as Promise<GETUser[]>,
+            playlistsResponse.json() as Promise<GETPlaylist[]>,
+            playlistTracksResponse.json() as Promise<GETPlaylistTracks[]>,
+            tracksResponse.json() as Promise<GETTrack[]>
+        ]);
+
+        setUsers(userList);
+        setPlaylists(playlistList);
+        setPlaylistTracks(playlistTrackList);
+        setTracks(trackList);
+        setSelectedUserId((currentUserId) =>
+            userList.some((user) => user.id === currentUserId) ? currentUserId : userList[0]?.id ?? ""
+        ); //aixo me l'ha fet la xateta gpteta
     }
 
-    useEffect(
-        () => {
-            carregarDadesTrack();
+    useEffect(() => {
+        carregarDades().catch((loadError: unknown) => {
+            setError(loadError instanceof Error ? loadError.message : "Error carregant les dades.");
+        });
+    }, []);
 
-        }, []
-    );
 
     function addSong() {
         setNewSong({ mode: "new" });
