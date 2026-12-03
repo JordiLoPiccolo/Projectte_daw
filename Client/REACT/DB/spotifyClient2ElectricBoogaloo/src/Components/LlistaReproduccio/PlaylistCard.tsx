@@ -46,8 +46,8 @@ const PlaylistCard = ({ playlists, playlistTracks, tracks, onPlay }: PlaylistCar
                         {isExpanded && (
                             <ul id={`playlist-songs-${playlist.id}`}>
                                 {playlistSongs.length > 0
-                                    ? playlistSongs.map(({ playlistTrack, track }) => (
-                                        <li key={playlistTrack.id}>
+                                    ? playlistSongs.map(({ track }) => (
+                                        <li>
                                             <span>{track.title} — {track.artist}</span>
                                             <button type="button" onClick={() => onPlay(track)}>Play</button>
                                         </li>
