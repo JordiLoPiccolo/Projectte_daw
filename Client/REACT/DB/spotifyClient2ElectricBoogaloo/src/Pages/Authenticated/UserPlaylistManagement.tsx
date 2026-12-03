@@ -117,6 +117,18 @@ function addSong() {
         await carregarDades();
         setError("");
     }
+    async function erasePlaylistTrack(playlistTrack: GETPlaylistTracks) {
+        const response = await fetch(`${ENV.API_BASE_URL}/playlistTracks/${playlistTrack.id}`, {
+            method: "DELETE"
+        });
+        if (!response.ok) {
+            const details = await response.text();
+            throw new Error(details || "No s'ha pogut eliminar la cançó de la playlist.");
+        }
+
+        await carregarDades();
+        setError("");
+    }
     
     return (
         <main>
