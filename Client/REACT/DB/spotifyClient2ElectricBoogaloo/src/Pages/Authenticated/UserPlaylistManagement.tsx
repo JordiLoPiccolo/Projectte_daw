@@ -65,11 +65,28 @@ function addSong() {
     }
   
 
-    async function save(t: TrackCreate) {
-        await PostTrack(t);
-        await carregarDadesTrack();
-        setNewSong({ mode: "none" });
+    async function save(title: string, userId: string, playlistId?: string) {
+        const response = await fetch(
+            playlistId
+                ? `${ENV.API_BASE_URL}/playlists/${playlistId}`
+                : `${ENV.API_BASE_URL}/playlists`,
+            {
+                method: playlistId ? "PUT" : "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ title, user_id: userId })
+            }
+        );
+
+        if (!response.ok) {
+            const details = await response.text();
+            throw new Error(details || "No s'ha pogut desar la playlist.");
+        }
+
+        await carregarDades();
+        setFormMode({ mode: "none" });
+        setError("");
     }
+
 
     async function update(t: TrackCreate) {
         const id = newSong.mode === "edit" ? newSong.song.id : "";
