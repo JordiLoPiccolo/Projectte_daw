@@ -53,16 +53,6 @@ const UserPlaylistManagement = () => {
         });
     }, []);
 
-function addSong() {
-        setNewSong({ mode: "new" });
-    }
-
-    function edit(t: Track) {
-        setNewSong({
-            mode: "edit",
-            song: t
-        });
-    }
   
 
     async function save(title: string, userId: string, playlistId?: string) {
@@ -85,15 +75,6 @@ function addSong() {
         await carregarDades();
         setFormMode({ mode: "none" });
         setError("");
-    }
-
-    
-
-    async function update(t: TrackCreate) {
-        const id = newSong.mode === "edit" ? newSong.song.id : "";
-        await PutTrack(t, id);
-        await carregarDadesTrack();
-        setNewSong({ mode: "none" });
     }
 
     async function erasePlaylist(playlist: GETPlaylist) {
