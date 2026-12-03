@@ -87,6 +87,7 @@ function addSong() {
         setError("");
     }
 
+    
 
     async function update(t: TrackCreate) {
         const id = newSong.mode === "edit" ? newSong.song.id : "";
@@ -95,9 +96,26 @@ function addSong() {
         setNewSong({ mode: "none" });
     }
 
-    async function erase(t: Track) {
-        await DeleteTrack(t);
-        await carregarDadesTrack();
+    async function erasePlaylist(playlist: GETPlaylist) {
+        const relatedTracks = playlistTracks.filter((item) => item.playlist_id === playlist.id);
+        for (const playlistTrack of relatedTracks) {
+            const trackResponse = await fetch(`${ENV.API_BASE_URL}/playlistTracks/${playlistTrack.track_id}`, {
+                method: "DELETE"
+            });
+            if (!trackResponse.ok) {
+                const details = await trackResponse.text();
+                throw new Error(details || "No s'ha pogut buidar la playlist.");
+            }
+        }
+
+        const response = await fetch(`${ENV.API_BASE_URL}/playlists/${playlist.id}`, { method: "DELETE" });
+        if (!response.ok) {
+            const details = await response.text();
+            throw new Error(details || "No s'ha pogut eliminar la playlist.");
+        }
+
+        await carregarDades();
+        setError("");
     }
     
     return (
