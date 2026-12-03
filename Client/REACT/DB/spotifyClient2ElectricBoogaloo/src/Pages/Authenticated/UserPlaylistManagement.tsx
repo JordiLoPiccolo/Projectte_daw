@@ -99,7 +99,7 @@ const UserPlaylistManagement = () => {
         setError("");
     }
     async function erasePlaylistTrack(playlistTrack: GETPlaylistTracks) {
-        const response = await fetch(`${ENV.API_BASE_URL}/playlistTracks/${playlistTrack.id}`, {
+        const response = await fetch(`${ENV.API_BASE_URL}/playlistTracks/${playlistTrack.track_id 's'ha d'ajuntar amb playlist Id . Plora'}`, {
             method: "DELETE"
         });
         if (!response.ok) {
@@ -110,6 +110,22 @@ const UserPlaylistManagement = () => {
         await carregarDades();
         setError("");
     }
+
+    async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        const title = String(formData.get("title") ?? "").trim();
+        const userId = formMode.mode === "edit" ? formMode.playlist.user_id : selectedUserId;
+
+        try {
+            await save(title, userId, formMode.mode === "edit" ? formMode.playlist.id : undefined);
+        } catch (saveError: unknown) {
+            setError(saveError instanceof Error ? saveError.message : "Error desant la playlist.");
+        }
+    }
+
+    const userPlaylists = playlists.filter((playlist) => playlist.user_id === selectedUserId);
+
     
     return (
         <main>
