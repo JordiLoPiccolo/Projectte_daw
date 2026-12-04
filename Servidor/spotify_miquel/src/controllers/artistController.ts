@@ -15,7 +15,7 @@ export async function getAllArtistsController(_req: Request, res: Response): Pro
 
 export async function getArtistByIdController(req: Request, res: Response): Promise<Response> {
 
-    const result: SelectSuccessService<ArtistBD> | ErrorService = await getArtistById(req.params.id as string);
+    const result: SelectSuccessService<ArtistBD> | ErrorService = await getArtistById(req.params.id as string); 
 
 
     if (!result.success) {

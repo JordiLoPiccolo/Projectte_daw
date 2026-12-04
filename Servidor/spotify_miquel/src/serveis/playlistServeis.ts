@@ -37,8 +37,8 @@ export async function getPlaylistById(id: string
             success: false,
             code: 404,
             message: "Playlist not found. fuck you"
-        }
-    }
+        };
+    };
 
     return {
         success: true,
