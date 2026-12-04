@@ -82,7 +82,7 @@ export async function putPlaylist(playlist: PlaylistBD, id: string | string[]): 
 
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
-    const queryText: string = `UPDATE PLAYLIST SET title=@title,user_id=@user_id)
+    const queryText: string = `UPDATE PLAYLIST SET title=@title,user_id=@user_id
         WHERE playlist.id=@id `;
 
     request.input("title", sql.NVarChar, title);
