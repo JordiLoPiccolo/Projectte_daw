@@ -64,7 +64,7 @@ export async function createPlaylist(playlist: Playlist): Promise<SuccessService
         VALUES(@title,@user_id)`;
 
     request.input("title", sql.NVarChar, title);
-    request.input("user_id", sql.UniqueIdentifier, playlist.user);
+    request.input("user_id", sql.UniqueIdentifier, playlist.user_id);
 
     const result: IResult<number> = await request.query(queryText);
 
@@ -73,7 +73,7 @@ export async function createPlaylist(playlist: Playlist): Promise<SuccessService
 
 }
 
-export async function putPlaylist(playlist: PlaylistBD, id: string | string[]): Promise<PutSuccessService<Response>| ErrorService> {
+export async function putPlaylist(playlist: PlaylistBD, id: string | string[]): Promise<PutSuccessService<Response> | ErrorService> {
     if (!isValidPlaylist(playlist)) {
         return { success: false, code: 400, message: "fuck you" };
     }
@@ -86,7 +86,7 @@ export async function putPlaylist(playlist: PlaylistBD, id: string | string[]): 
         WHERE playlist.id=@id `;
 
     request.input("title", sql.NVarChar, title);
-    request.input("user_id", sql.UniqueIdentifier, playlist.user);
+    request.input("user_id", sql.UniqueIdentifier, playlist.user_id);
     request.input("id", sql.UniqueIdentifier, id);
 
     const result: IResult<number> = await request.query(queryText);
