@@ -1,11 +1,12 @@
 import { useEffect, useState, type SubmitEvent } from "react";
 import { ENV } from "../../Config/env";
-import type { GETArtist } from "../../APIManagement/Artists/Interface/Artist";
-import type { TrackCreate } from "../../APIManagement/Tracks/Interfaces/TrackCreate";
+
 import type { AddPlaylistFormProps } from "./Types/AddPlaylistFormProps";
+import type { GETUser } from "../../APIManagement/Users/Interfaces/User";
+import type { Playlist } from "../../APIManagement/Playlists/Interface/PlaylistCreate";
 
 
-onst AddPlaylistForm = (props: AddPlaylistFormProps) => {
+const AddPlaylistForm = (props: AddPlaylistFormProps) => {
     const [users, setUsers] = useState<GETUser[]>([]);
     const [selectedUserId, setSelectedUserId] = useState(props.playlist?.user_id ?? "");
     const [loadingUsers, setLoadingUsers] = useState(true);
@@ -52,8 +53,9 @@ onst AddPlaylistForm = (props: AddPlaylistFormProps) => {
         }
     }
     return (
-        <>
-            <h1>Afegir Canco</h1>
+        <section>
+            <h1>{props.playlist ? "Editar playlist" : "Afegir playlist"}</h1>
+            {error && <p role="alert">{error}</p>}
             <form onSubmit={handleSubmit}>
                 <p>
                     <label>
@@ -61,50 +63,38 @@ onst AddPlaylistForm = (props: AddPlaylistFormProps) => {
                         <input
                             type="text"
                             name="title"
-                            defaultValue={props.song?.title}
-                            required />
+                            defaultValue={props.playlist?.title ?? ""}
+                            required
+                        />
                     </label>
                 </p>
                 <p>
                     <label>
-                        Duration:
-                        <input
-                            type="number"
-                            name="duration"
-                            defaultValue={props.song?.duration}
-                            required />
+                        Usuari:
+                        <select
+                            name="user_id"
+                            value={selectedUserId}
+                            onChange={(event) => setSelectedUserId(event.target.value)}
+                            disabled={loadingUsers || users.length === 0 || submitting}
+                            required
+                        >
+                            {users.length === 0 && (
+                                <option value="">
+                                    {loadingUsers ? "Carregant usuaris..." : "No hi ha usuaris disponibles"}
+                                </option>
+                            )}
+                            {users.map((user) => (
+                                <option key={user.id} value={user.id}>{user.email}</option>
+                            ))}
+                        </select>
                     </label>
                 </p>
-
-                <p>
-                    <label>
-                        Artista:
-                        {
-                            artists.length > 0
-                                ?
-                                <select
-                                    name="artist"
-                                    defaultValue={props.song?.artist_id}
-                                    required >
-                                    {
-                                        artists.map(
-                                            (a: GETArtist) => (
-                                                <option key={a.id} value={a.id}>{a.name}</option>
-                                            )
-                                        )
-                                    }
-                                </select>
-                                : <>Cagant els artistes</>
-                        }
-                        <button>Add</button>
-                    </label>
-
-                </p>
-                <button type="submit">
-                    Desa
+                <button type="submit" disabled={loadingUsers || users.length === 0 || submitting}>
+                    {submitting ? "Desant..." : "Desa"}
                 </button>
             </form>
-        </>
-    )
-}
+        </section>
+    );
+};
+
 export default AddPlaylistForm;
