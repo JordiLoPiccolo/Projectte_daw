@@ -33,7 +33,7 @@ export async function postPlaylistController(req: Request, res: Response): Promi
     return res.status(201).json(result);
 }
 
-export async function putPlaylistController(req: Request, res: Response): Response {
+export async function putPlaylistController(req: Request, res: Response): Promise<Response> {
     const result: SuccessService | ErrorService = await putPlaylist(req.body, req.params.id);
 
     if (!result.success) {
@@ -44,7 +44,7 @@ export async function putPlaylistController(req: Request, res: Response): Respon
     return res.status(200).json(result);
 }
 
-export async function deletePlaylistController(req: Request, res: Response): Response {
+export async function deletePlaylistController(req: Request, res: Response): Promise<Response> {
 
 
     const result: SuccessService | ErrorService = await putPlaylist(req.body, req.params.id);
@@ -54,9 +54,5 @@ export async function deletePlaylistController(req: Request, res: Response): Res
         return res.status(result.code).json({ message: errorResult.message });
     }
 
-    const index: number = (result as PutSuccessService<PlaylistBD>).index;
-
-    playlists.splice(index, 1);
-
-    return res.status(204).json({ message: `PlaLit delated` });
+    return res.status(201).send();
 }
