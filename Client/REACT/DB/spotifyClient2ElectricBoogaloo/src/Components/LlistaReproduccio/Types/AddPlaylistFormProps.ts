@@ -2,6 +2,6 @@ import type { Playlist } from "../../../APIManagement/Playlists/Interface/Playli
 
 export interface AddPlaylistFormProps {
 
-    submit: (t: Playlist) => void;
+    submit: (t: Playlist) => void | Promise<void>;
     playlist?: Playlist;
 }

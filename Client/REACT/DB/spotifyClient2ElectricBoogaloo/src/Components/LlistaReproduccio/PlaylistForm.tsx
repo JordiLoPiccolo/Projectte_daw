@@ -5,40 +5,52 @@ import type { TrackCreate } from "../../APIManagement/Tracks/Interfaces/TrackCre
 import type { AddPlaylistFormProps } from "./Types/AddPlaylistFormProps";
 
 
-const AddPlaylistForm = (props: AddPlaylistFormProps) => {
+onst AddPlaylistForm = (props: AddPlaylistFormProps) => {
+    const [users, setUsers] = useState<GETUser[]>([]);
+    const [selectedUserId, setSelectedUserId] = useState(props.playlist?.user_id ?? "");
+    const [loadingUsers, setLoadingUsers] = useState(true);
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState("");
 
-    const [artists, setArtists] = useState<GETArtist[]>([]);
+    useEffect(() => {
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${ENV.API_BASE_URL}/users`);
+                if (!response.ok) {
+                    throw new Error("No s'han pogut carregar els usuaris.");
+                }
 
-    async function carregarDadesArtists() {
+                const userList = await response.json() as GETUser[];
+                setUsers(userList);
+                setSelectedUserId(props.playlist?.user_id ?? userList[0]?.id ?? "");
+            } catch (loadError: unknown) {
+                setError(loadError instanceof Error ? loadError.message : "Error carregant els usuaris.");
+            } finally {
+                setLoadingUsers(false);
+            }
+        }
 
-        const resposta: Response = await fetch(`${ENV.API_BASE_URL}/artists`);
-        const listArtist: GETArtist[] = await resposta.json() as GETArtist[];
-        setArtists(listArtist);
-    }
-
-    useEffect(
-        () => {
-            carregarDadesArtists();
-
-        }, []
-    );
+        void loadUsers();
+    }, [props.playlist?.user_id]);
 
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
-
-        const dades = new FormData(event.currentTarget);
-
-        const song: TrackCreate = {
-            title: String(dades.get("title") ?? "").trim(),
-            artist: String(dades.get("artist") ?? "").trim(),
-            duration: Number(dades.get("duration") ?? "")
+        const formData = new FormData(event.currentTarget);
+        const playlist: Playlist = {
+            title: String(formData.get("title") ?? "").trim(),
+            user_id: selectedUserId
         };
-        console.log(song);
-        await props.submit(song);
-        
 
+        setSubmitting(true);
+        setError("");
+        try {
+            await props.submit(playlist);
+        } catch (submitError: unknown) {
+            setError(submitError instanceof Error ? submitError.message : "No s'ha pogut desar la playlist.");
+        } finally {
+            setSubmitting(false);
+        }
     }
-
     return (
         <>
             <h1>Afegir Canco</h1>
