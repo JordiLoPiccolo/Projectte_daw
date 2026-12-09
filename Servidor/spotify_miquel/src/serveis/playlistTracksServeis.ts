@@ -100,13 +100,17 @@ export async function putPlaylistTrack(playlist: PlaylistTrackBD, id: string | s
     return { success: true, data: result.rowsAffected[0], code: 200 };
 }
 
-export async function deletePlaylistTrack(id: string | string[]): Promise<DeleteSuccessService | ErrorService> {
-
+export async function deletePlaylistTrackByIds(
+    playlistId: string,
+    trackId: string
+): Promise<DeleteSuccessService | ErrorService> {
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
 
-    const queryText: string = `Delete from PlaylistTrack Where PlaylistTrack.id = @id`;
-    request.input("id", sql.UniqueIdentifier, id);
+    const queryText: string = `DELETE FROM PlaylistTracks
+        WHERE playlist_id = @playlistId AND track_id = @trackId`;
+    request.input("playlistId", sql.UniqueIdentifier, playlistId);
+    request.input("trackId", sql.UniqueIdentifier, trackId);
 
     const result: IResult<PlaylistTrackBD> = await request.query(queryText);
 
@@ -114,8 +118,8 @@ export async function deletePlaylistTrack(id: string | string[]): Promise<Delete
         return {
             success: false,
             code: 404,
-            message: "PlaylistTrack not found. fuck you"
-        }
+            message: "Playlist track not found"
+        };
     }
 
     return {
@@ -123,5 +127,4 @@ export async function deletePlaylistTrack(id: string | string[]): Promise<Delete
         code: 204
     };
 }
-
 
