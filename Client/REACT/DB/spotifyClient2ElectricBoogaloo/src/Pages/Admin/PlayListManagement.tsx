@@ -27,4 +27,39 @@ const PlayListManagement = () => {
         setUsers(userList);
     }
 
-    
+    useEffect(() => {
+        carregarDades().catch((loadError: unknown) => {
+            const message = loadError instanceof Error ? loadError.message : "Error carregant les dades.";
+            console.error(message, loadError);
+            window.alert(message);
+        });
+    }, []);
+
+    async function eliminarPlaylist(playlist: GETPlaylist) {
+        setDeletingPlaylistId(playlist.id);
+
+        try {
+            const response = await fetch(`${ENV.API_BASE_URL}/playlists/${playlist.id}`, {
+                method: "DELETE"
+            });
+
+            if (!response.ok) {
+                const details = await response.text();
+                throw new Error(details || "No s'ha pogut eliminar la playlist.");
+            }
+
+            await carregarDades();
+        } catch (deleteError: unknown) {
+            const message = deleteError instanceof Error
+                ? deleteError.message
+                : "Error eliminant la playlist.";
+            console.error(message, deleteError);
+            window.alert(message);
+        } finally {
+            setDeletingPlaylistId(null);
+        }
+    }
+
+  
+
+export default PlayListManagement;
