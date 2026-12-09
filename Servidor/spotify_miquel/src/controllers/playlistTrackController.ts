@@ -4,7 +4,7 @@ import { Response, Request } from "express";
 import { DeleteSuccessService } from "../interfaces/error/deleteSuccesService";
 import { PutSuccessService } from "../interfaces/error/putSuccesService";
 import { SelectSuccessService } from "../interfaces/error/SelectsuccessService";
-import { createPlaylistTrack, deletePlaylistTrack, getAllPlaylistTracks, getPlaylistTrackById, putPlaylistTrack } from "../serveis/playlistTracksServeis";
+import { createPlaylistTrack, deletePlaylistTrackByIds, getAllPlaylistTracks, getPlaylistTrackById, putPlaylistTrack } from "../serveis/playlistTracksServeis";
 import { PlaylistTrackBD } from "../interfaces/playlistTracks/playlistTracksBD";
 
 export async function getAllPlaylistTracksController(_req: Request, res: Response): Promise<Response> {
@@ -45,7 +45,10 @@ export async function putPlaylistTrackController(req: Request, res: Response): P
 }
 
 export async function deletePlaylistTrackController(req: Request, res: Response): Promise<Response> {
-    const result: DeleteSuccessService | ErrorService = await deletePlaylistTrack(req.params.id as string);
+    const result: DeleteSuccessService | ErrorService = await deletePlaylistTrackByIds(
+        req.params.playlistId as string,
+        req.params.trackId as string
+    );
 
     if (!result.success) {
         const errorResult = result as ErrorService;
