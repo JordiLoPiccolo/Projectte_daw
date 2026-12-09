@@ -7,9 +7,6 @@ import { getUserById } from "../serveis/userServeis";
 
 export async function isValidPlaylist(PList: Playlist): Promise<boolean> {
 
-    console.log(PList.title);
-    console.log(PList.user_id);
-
     if (!PList) {
         return false;
     }
