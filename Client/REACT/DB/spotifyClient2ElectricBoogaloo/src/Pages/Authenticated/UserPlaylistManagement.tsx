@@ -80,9 +80,12 @@ const UserPlaylistManagement = () => {
     async function erasePlaylist(playlist: GETPlaylist) {
         const relatedTracks = playlistTracks.filter((item) => item.playlist_id === playlist.id);
         for (const playlistTrack of relatedTracks) {
-            const trackResponse = await fetch(`${ENV.API_BASE_URL}/playlistTracks/${playlistTrack.track_id}`, {
-                method: "DELETE"
-            });
+            const trackResponse = await fetch(
+                `${ENV.API_BASE_URL}/playlistTracks/${playlistTrack.playlist_id}/${playlistTrack.track_id}`,
+                {
+                    method: "DELETE"
+                }
+            );
             if (!trackResponse.ok) {
                 const details = await trackResponse.text();
                 throw new Error(details || "No s'ha pogut buidar la playlist.");
@@ -98,10 +101,13 @@ const UserPlaylistManagement = () => {
         await carregarDades();
         setError("");
     }
-    async function erasePlaylistTrack(playlistTrack: GETPlaylistTracks) { 
-        const response = await fetch(`${ENV.API_BASE_URL}/playlistTracks/ en comptes de fer servir la id sha dajuntar track id amb playlist Id . Plora}`, {
-            method: "DELETE"
-        });
+    async function erasePlaylistTrack(playlistTrack: GETPlaylistTracks) {
+        const response = await fetch(
+            `${ENV.API_BASE_URL}/playlistTracks/${playlistTrack.playlist_id}/${playlistTrack.track_id}`,
+            {
+                method: "DELETE"
+            }
+        );
         if (!response.ok) {
             const details = await response.text();
             throw new Error(details || "No s'ha pogut eliminar la cançó de la playlist.");
