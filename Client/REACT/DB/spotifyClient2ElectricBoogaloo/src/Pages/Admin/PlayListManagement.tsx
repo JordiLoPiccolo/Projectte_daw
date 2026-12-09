@@ -60,6 +60,45 @@ const PlayListManagement = () => {
         }
     }
 
-  
+    return (
+        <main>
+            <h1>Gestió de playlists</h1>
+
+            {playlists.length > 0 ? (
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Playlist</th>
+                            <th>Usuari</th>
+                            <th>Accions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {playlists.map((playlist) => (
+                            <tr key={playlist.id}>
+                                <td>{playlist.title}</td>
+                                <td>
+                                    {users.find((user) => user.id === playlist.user_id)?.email
+                                        ?? playlist.user_id}
+                                </td>
+                                <td>
+                                    <button
+                                        type="button"
+                                        onClick={() => eliminarPlaylist(playlist)}
+                                        disabled={deletingPlaylistId !== null}
+                                    >
+                                        {deletingPlaylistId === playlist.id ? "Eliminant..." : "Elimina"}
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            ) : (
+                <p>No hi ha playlists.</p>
+            )}
+        </main>
+    );
+};
 
 export default PlayListManagement;
