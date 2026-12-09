@@ -8,4 +8,4 @@ playlistTrackRouter.get("/", getAllPlaylistTracksController);
 playlistTrackRouter.get("/:id", getPlaylistTrackByIdController);
 playlistTrackRouter.post("/", postPlaylistTrackController);
 playlistTrackRouter.put("/:id", putPlaylistTrackController);
-playlistTrackRouter.delete("/:id", deletePlaylistTrackController);
+playlistTrackRouter.delete("/:playlistId/:trackId", deletePlaylistTrackController);
