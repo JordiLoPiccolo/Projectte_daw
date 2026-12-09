@@ -1,11 +1,11 @@
 import { ErrorService } from "../interfaces/error/errorService";
-import { PutSuccessService } from "../interfaces/error/putSuccesService";
 import { SuccessService } from "../interfaces/error/successService";
 import { Response, Request } from "express";
-import { createPlaylist, getAllPlaylists, getPlaylistById, putPlaylist } from "../serveis/playlistServeis";
+import { createPlaylist, deletePlaylist, getAllPlaylists, getPlaylistById, putPlaylist } from "../serveis/playlistServeis";
 import { PlaylistBD } from "../interfaces/playlist/playlistBD";
-import { playlists } from "../data/playlist/data.playlist";
 import { SelectSuccessService } from "../interfaces/error/SelectsuccessService";
+import { DeleteSuccessService } from "../interfaces/error/deleteSuccesService";
+import { PutSuccessService } from "../interfaces/error/putSuccesService";
 
 export async function getAllPlaylistController(_req: Request, res: Response): Promise<Response> {
     const playlists: PlaylistBD[] = await getAllPlaylists();
@@ -34,7 +34,7 @@ export async function postPlaylistController(req: Request, res: Response): Promi
 }
 
 export async function putPlaylistController(req: Request, res: Response): Promise<Response> {
-    const result: SuccessService | ErrorService = await putPlaylist(req.body, req.params.id);
+    const result: PutSuccessService<Response> | ErrorService = await putPlaylist(req.body, req.params.id as string);
 
     if (!result.success) {
         const errorResult = result as ErrorService;
@@ -45,14 +45,12 @@ export async function putPlaylistController(req: Request, res: Response): Promis
 }
 
 export async function deletePlaylistController(req: Request, res: Response): Promise<Response> {
-
-
-    const result: SuccessService | ErrorService = await putPlaylist(req.body, req.params.id);
+    const result: DeleteSuccessService | ErrorService = await deletePlaylist(req.params.id as string);
 
     if (!result.success) {
         const errorResult = result as ErrorService;
         return res.status(result.code).json({ message: errorResult.message });
     }
 
-    return res.status(201).send();
+    return res.status(result.code).send();
 }
