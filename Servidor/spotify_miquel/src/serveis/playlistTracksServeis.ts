@@ -55,15 +55,13 @@ export async function createPlaylistTrack(playlist: PlaylistTrack): Promise<Succ
     if (!isValidPlaylistTrack(playlist)) {
         return { success: false, code: 400, message: "fuck you" };
     }
-
-
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
-    const queryText: string = `INSERT INTO PlaylistTrack(track_id,user_id) 
-        VALUES(@track_id,@user_id)`;
+    const queryText: string = `INSERT INTO PlaylistTracks(playlist_id,track_id)
+        VALUES(@playlist_id,@track_id)`;
 
-    request.input("track_id", sql.UniqueIdentifier, playlist.track);
-    request.input("user_id", sql.UniqueIdentifier, playlist.user);
+    request.input("playlist_id", sql.UniqueIdentifier, playlist.playlist_id);
+    request.input("track_id", sql.UniqueIdentifier, playlist.track_id);
 
     const result: IResult<number> = await request.query(queryText);
 
@@ -81,11 +79,12 @@ export async function putPlaylistTrack(playlist: PlaylistTrackBD, id: string | s
 
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
-    const queryText: string = `UPDATE PLAYLIST SET track_id=@track_id,user_id=@user_id)
-        WHERE playlistTrack.id=@id `;
+    const queryText: string = `UPDATE PlaylistTracks
+        SET playlist_id=@playlist_id, track_id=@track_id
+        WHERE PlaylistTracks.id=@id`;
 
-    request.input("track_id", sql.UniqueIdentifier, playlist.track);
-    request.input("user_id", sql.UniqueIdentifier, playlist.user);
+    request.input("playlist_id", sql.UniqueIdentifier, playlist.playlist_id);
+    request.input("track_id", sql.UniqueIdentifier, playlist.track_id);
     request.input("id", sql.UniqueIdentifier, id);
 
     const result: IResult<number> = await request.query(queryText);
