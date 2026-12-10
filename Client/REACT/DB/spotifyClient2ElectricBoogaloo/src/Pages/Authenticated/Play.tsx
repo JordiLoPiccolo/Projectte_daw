@@ -98,6 +98,35 @@ const Play = () => {
 
     }
 
+    async function guardarCancoAPlaylist(playlist: GETPlaylist) {
+        if (!currentTrackId) {
+            return;
+        }
+
+        const jaGuardada = playlistTracks.some(
+            (item) => item.playlist_id === playlist.id && item.track_id === currentTrackId
+        );
+        if (jaGuardada) {
+            return;
+        }
+
+        const response = await fetch(`${ENV.API_BASE_URL}/playlisttracks`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                playlist_id: playlist.id,
+                track_id: currentTrackId
+            })
+        });
+
+        if (response.ok) {
+            setPlaylistTracks((current) => [
+                ...current,
+                { playlist_id: playlist.id, track_id: currentTrackId }
+            ]);
+        }
+    }
+
     function aturarReproduccio() {
         setReproduccio({
             titol: "no s'està reproduint cap canco",
@@ -139,6 +168,7 @@ const Play = () => {
         };
         setTrack(randomTrack);
         setCurrentTrackId(tracks[random].id);
+        setReproduccio({ titol: tracks[random].title, reproduint: true });
     }
 
     function gestionarReset() {
@@ -191,6 +221,7 @@ const Play = () => {
                     playlistTracks={playlistTracks}
                     tracks={tracks}
                     onPlay={(selectedTrack) => incrementReproduction(1, selectedTrack)}
+                    onSave={(playlist) => guardarCancoAPlaylist(playlist)}
                 />
 
                 <aside>
