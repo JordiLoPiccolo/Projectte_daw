@@ -1,4 +1,4 @@
 export interface PlaylistTrack {
-    track: string,
-    user:string,
+    playlist_id: string;
+    track_id: string;
 }
