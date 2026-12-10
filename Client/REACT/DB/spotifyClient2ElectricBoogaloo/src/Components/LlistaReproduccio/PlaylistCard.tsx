@@ -3,7 +3,7 @@ import type { GETPlaylistTracks } from "../../APIManagement/PlaylistTrack/Interf
 import type { GETTrack } from "../../APIManagement/Tracks/Interfaces/Track";
 import type { PlaylistCardProps } from "./Types/PlaylistCardProps";
 
-const PlaylistCard = ({ playlists, playlistTracks, tracks, onPlay }: PlaylistCardProps) => {
+const PlaylistCard = ({ playlists, playlistTracks, tracks, onPlay, onSave }: PlaylistCardProps) => {
     const [expandedPlaylists, setExpandedPlaylists] = useState<Set<string>>(() => new Set());
 
     function togglePlaylist(playlistId: string) {
@@ -35,6 +35,7 @@ const PlaylistCard = ({ playlists, playlistTracks, tracks, onPlay }: PlaylistCar
                    
                     < article key = { playlist.id } >
                         <h3>{playlist.title}</h3>
+                        <button type="button" onClick={() => onSave(playlist)}>Guarda</button>
                         <button
                             type="button"
                             aria-expanded={isExpanded}
