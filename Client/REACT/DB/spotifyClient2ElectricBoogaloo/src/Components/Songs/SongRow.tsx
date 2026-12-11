@@ -16,11 +16,11 @@ const SongRow = (props: SongRowProps) => {
         duration: props.duration
     }
     function editar() {
-        props.edit(song);
+        props.edit?.(song);
        
     }
     function borrar() {
-        props.erase(song);
+        props.erase?.(song);
     }
 
     return (
@@ -30,8 +30,8 @@ const SongRow = (props: SongRowProps) => {
                 <td><b>Artista</b>: {props.artist}</td>
                 <td><b>Durada</b>: {formatDuracio(props.duration)}</td>
                 {currentRoute === "/play" && <td><button type="button" onClick={props.onPlay}>Play</button></td>}
-                {currentRoute === "/songmanagement" && <td><button type="button" onClick={editar}>Edit</button></td>}
-                {currentRoute === "/songmanagement" && <td><button type="button" onClick={borrar}>Borrar</button></td>}
+                {currentRoute === "/songmanagement" && props.edit && <td><button type="button" onClick={editar}>Edit</button></td>}
+                {currentRoute === "/songmanagement" && props.erase && <td><button type="button" onClick={borrar}>Borrar</button></td>}
             </tr>
         </>
     )
