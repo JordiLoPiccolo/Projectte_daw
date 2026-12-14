@@ -32,7 +32,7 @@ function App() {
       </header>
       <Menu />
       <Routes>
-        <Route path="/Play" element={<Play />} />
+        <Route path="/Play" element={<Play />} />  
         <Route path="/SongManagement" element={<SongManagement />}>
         </Route>
         <Route path="/ArtistManagement" element={<ArtistManagement />} />
