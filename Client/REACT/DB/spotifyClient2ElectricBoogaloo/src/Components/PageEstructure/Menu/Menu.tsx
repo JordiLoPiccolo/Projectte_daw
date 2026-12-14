@@ -24,11 +24,16 @@ const Menu = () => {
                 </button>
             </div>
             <Link to="/Play">Reproducció</Link>
+            {mode === "admin" ? (
+                <>
                     <Link to="/SongManagement">Gestió cancons (admin)</Link>
                     <Link to="/UserManagement">Gestió usuaris (admin)</Link>
                     <Link to="/ArtistManagement">Gestió artistes (admin)</Link>
                     <Link to="/PlayListManagement">Gestió playlists (admin)</Link>
+                </>
+            ) : (
                 <Link to="/UserPlaylistManagement">Gestió playlists(user)</Link>
+            )}
         </nav>
     )
 }
