@@ -33,7 +33,36 @@ const HistoryManagement = ({ userId }: HistoryManagementProps) => {
         void loadHistory();
     }, [userId]);
 
-}
+    return (
+        <main>
+            <h1>{userId ? "El meu historial" : "Historial de tots els usuaris"}</h1>
+            {loading && <p>Carregant historial...</p>}
+            {error && <p role="alert">{error}</p>}
+            {!loading && !error && history.length === 0 && <p>No hi ha cançons a l'historial.</p>}
+            {!loading && !error && history.length > 0 && (
+                <table>
+                    <thead>
+                        <tr>
+                            {!userId && <th>Usuari</th>}
+                            <th>Cançó</th>
+                            <th>Artista</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {history.map((entry, index) => (
+                            <tr key={`${entry.user_id}-${entry.track_id}-${index}`}>
+                                {!userId && <td>{entry.user_email}</td>}
+                                <td>{entry.track_title}</td>
+                                <td>{entry.artist_name ?? "Artista desconegut"}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            )}
+        </main>
+    );
+};
+
 
 
 export default HistoryManagement;
