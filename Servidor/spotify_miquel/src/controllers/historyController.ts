@@ -7,8 +7,10 @@ import { HistoryBD } from "../interfaces/history/historyBD";
 import { createHistory, deleteHistory, getAllHistories, getHistoryById, putHistory } from "../serveis/historyServeis";
 import { Response, Request } from "express";
 
-export function getAllHistoriesController(_req: Request, res: Response): Response {
-    return res.status(200).json(getAllHistories());
+export async function getAllHistoriesController(req: Request, res: Response): Promise<Response> {
+    const userId = typeof req.query.user_id === "string" ? req.query.user_id : undefined;
+    const history = await getAllHistories(userId);
+    return res.status(200).json(history);
 }
 
 export function getHistoryByIdController(req: Request, res: Response): Response {
