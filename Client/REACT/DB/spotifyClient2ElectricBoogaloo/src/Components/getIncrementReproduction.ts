@@ -1,9 +1,11 @@
 import type { AddHistory } from "../APIManagement/History/Interfaces/HistoryCreate";
 import { ENV } from "../Config/env";
 
+export const CURRENT_USER_ID = "921C4AA8-930B-4A10-91D0-CB3BCD3B12C4";
+
 export async function getIncrementReproduction(trackId: string): Promise<boolean> {
     const newHistory: AddHistory = {
-        user: "921C4AA8-930B-4A10-91D0-CB3BCD3B12C4",
+        user: CURRENT_USER_ID,
         track: trackId
     };
 

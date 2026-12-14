@@ -1,9 +1,13 @@
-import { useState } from "react";
 import { Link } from "react-router";
 
+type UserMode = "admin" | "user";
 
-const Menu = () => {
-    const [mode, setMode] = useState<"admin" | "user">("user");
+interface MenuProps {
+    mode: UserMode;
+    onModeChange: (mode: UserMode) => void;
+}
+
+const Menu = ({ mode, onModeChange }: MenuProps) => {
 
     return (
         <nav>
@@ -11,14 +15,14 @@ const Menu = () => {
                 <button
                     type="button"
                     aria-pressed={mode === "admin"}
-                    onClick={() => setMode("admin")}
+                    onClick={() => onModeChange("admin")}
                 >
                     Admin
                 </button>
                 <button
                     type="button"
                     aria-pressed={mode === "user"}
-                    onClick={() => setMode("user")}
+                    onClick={() => onModeChange("user")}
                 >
                     User
                 </button>
@@ -30,9 +34,13 @@ const Menu = () => {
                     <Link to="/UserManagement">Gestió usuaris (admin)</Link>
                     <Link to="/ArtistManagement">Gestió artistes (admin)</Link>
                     <Link to="/PlayListManagement">Gestió playlists (admin)</Link>
+                    <Link to="/HistoryManagement">Historial (admin)</Link>
                 </>
             ) : (
-                <Link to="/UserPlaylistManagement">Gestió playlists(user)</Link>
+                <>
+                    <Link to="/UserPlaylistManagement">Gestió playlists(user)</Link>
+                    <Link to="/UserHistoryManagement">Historial (user)</Link>
+                </>
             )}
         </nav>
     )
