@@ -10,4 +10,4 @@ trackRouter.put("/:id", putTrackController);
 trackRouter.delete("/:id", deleteTrackController);
 
 
-trackRouter.post("/user:id/history",postTrackUserHistoryController);
+trackRouter.post("/user/history", postTrackUserHistoryController);
