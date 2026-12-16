@@ -170,7 +170,7 @@ const Play = () => {
         setCurrentTrackId(tracks[random].id);
         setReproduccio({ titol: tracks[random].title, reproduint: true });
 
-        await getIncrementReproduction(randomTrack.id);
+        await getIncrementReproduction(tracks[random].id);
     }
 
     function gestionarReset() {
