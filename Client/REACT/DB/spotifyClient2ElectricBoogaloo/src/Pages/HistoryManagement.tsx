@@ -62,7 +62,7 @@ const HistoryManagement = ({ userId }: HistoryManagementProps) => {
         </main>
     );
 };
-
+;
 
 
 export default HistoryManagement;
