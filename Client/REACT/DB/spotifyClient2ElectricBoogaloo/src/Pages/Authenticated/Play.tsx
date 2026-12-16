@@ -154,7 +154,7 @@ const Play = () => {
         setTrack(tr);
     }
 
-    function handleRandom() {
+    async function handleRandom() {
         if (tracks.length === 0) return;
 
         const random: number = Math.floor(Math.random() * tracks.length)
@@ -169,6 +169,8 @@ const Play = () => {
         setTrack(randomTrack);
         setCurrentTrackId(tracks[random].id);
         setReproduccio({ titol: tracks[random].title, reproduint: true });
+
+        await getIncrementReproduction(randomTrack.id);
     }
 
     function gestionarReset() {
