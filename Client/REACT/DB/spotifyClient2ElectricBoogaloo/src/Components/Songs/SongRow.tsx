@@ -26,9 +26,9 @@ const SongRow = (props: SongRowProps) => {
     return (
         <>
             <tr>
-                <td><b>Títol</b>: {props.title}</td>
-                <td><b>Artista</b>: {props.artist}</td>
-                <td><b>Durada</b>: {formatDuracio(props.duration)}</td>
+                <td>{props.title}</td>
+                <td>{props.artist}</td>
+                <td>{formatDuracio(props.duration)}</td>
                 {currentRoute === "/play" && <td><button type="button" onClick={props.onPlay}>Play</button></td>}
                 {currentRoute === "/songmanagement" && props.edit && <td><button type="button" onClick={editar}>Edit</button></td>}
                 {currentRoute === "/songmanagement" && props.erase && <td><button type="button" onClick={borrar}>Borrar</button></td>}

@@ -204,18 +204,26 @@ const Play = () => {
         <>
 
 
-            <p><button onClick={() => handleRandom()}>Random</button></p>
-            <main>
+            <main className="play-page">
                 {
                     tracks.length > 0 ?
-                        <table>
-                            <thead>
-                                <title>List Songs</title>
-                            </thead>
-                            <tbody>
-                                <ListSongs tracks={tracks} onPlay={(selectedTrack) => incrementReproduction(1, selectedTrack)} setTrack={setTrack} />
-                            </tbody>
-                        </table>
+                        <section className="song-library">
+                            <h1>Llistat de cançons</h1>
+                            <button className="random-button" onClick={() => handleRandom()}>Aleatori</button>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Títol</th>
+                                        <th>Artista</th>
+                                        <th>Durada</th>
+                                        <th>Acció</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <ListSongs tracks={tracks} onPlay={(selectedTrack) => incrementReproduction(1, selectedTrack)} setTrack={setTrack} />
+                                </tbody>
+                            </table>
+                        </section>
                         : <></>
                     
                 }

@@ -10,17 +10,18 @@ const ReproCard = ({ reproductor, controlVolum, stop }: ReproCardProps)=>{
     }
 
     return (
-        <>
-            <h1>Reproductor</h1>
-            <p>Volum: {volum}</p>
-            <button onClick={() => handleVolum(-1)}> elft </button>
-            <button onClick={() => handleVolum(1)}> raight</button>
-            <p>
-                {reproductor.titol}
-                {reproductor.reproduint && <button onClick={stop}>stop</button>}
-            </p>
-           
-        </>
+        <section className="repro-card" aria-label="Reproductor">
+            <div className="repro-info">
+                <h1>Reproductor</h1>
+                <p>{reproductor.titol}</p>
+            </div>
+            <div className="repro-controls">
+                <button aria-label="Baixar volum" onClick={() => handleVolum(-1)}>-</button>
+                <button aria-label="Pujar volum" onClick={() => handleVolum(1)}>+</button>
+                {reproductor.reproduint && <button onClick={stop}>Stop</button>}
+            </div>
+            <p className="repro-volume">Volum: {volum}</p>
+        </section>
     )
 }
 

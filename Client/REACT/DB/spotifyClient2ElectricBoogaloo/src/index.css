@@ -1,18 +1,486 @@
-table {
-    position: absolute;
-    margin: 50px;
-    border: 2px solid black;
-    padding: 3px;
-    right: 50px;
+:root {
+    --pink: #f65b9a;
+    --pink-dark: #d93f80;
+    --black: #121212;
+    --sidebar: #181818;
+    --panel: #242424;
+    --panel-hover: #2c2c2c;
+    --text: #f2f2f2;
+    --muted: #a7a7a7;
+    --line: #343434;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: var(--black);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
 }
 
-#playlist{
-    max-width: 50%;
-    
-    position: absolute;
-    margin: 50px;
-    border: 2px solid black;
-    padding: 3px;
-    right: 50px;
-    top:55%;
+* {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+}
+
+body {
+    background:
+        linear-gradient(145deg, rgba(246, 91, 154, 0.055), transparent 28rem),
+        var(--black);
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button {
+    min-height: 36px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 8px 14px;
+    color: var(--text);
+    background: #333;
+    cursor: pointer;
+    transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+button:hover {
+    background: #3b3b3b;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--pink);
+    outline-offset: 2px;
+}
+
+header {
+    position: fixed;
+    z-index: 20;
+    top: 0;
+    right: 0;
+    left: 220px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 28px;
+    background: rgba(18, 18, 18, 0.96);
+    border-bottom: 1px solid #292929;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+header h1 {
+    margin: 0 auto 0 0;
+    color: var(--text);
+    font-size: 18px;
+    letter-spacing: -0.4px;
+}
+
+header p {
+    margin: 0;
+}
+
+header p button {
+    min-height: 32px;
+    padding: 6px 10px;
+    background: transparent;
+    border-color: #4c4c4c;
+}
+
+nav {
+    position: fixed;
+    z-index: 30;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 22px 14px 110px;
+    background: var(--sidebar);
+    border-right: 1px solid #242424;
+}
+
+nav::before {
+    content: "MUSIC";
+    height: 38px;
+    margin: 0 10px 18px;
+    color: var(--pink);
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+nav > div[role="group"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin: 0 0 14px;
+}
+
+nav > div[role="group"] button {
+    background: transparent;
+    border: 1px solid #3a3a3a;
+}
+
+nav > div[role="group"] button[aria-pressed="true"] {
+    color: #171717;
+    background: var(--pink);
+    border-color: var(--pink);
+    font-weight: 700;
+}
+
+nav a {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    border-radius: 3px;
+    padding: 0 12px;
+    color: #c7c7c7;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+nav a:hover {
+    color: white;
+    background: #282828;
+}
+
+main {
+    min-height: calc(100vh - 64px);
+    margin: 64px 0 96px 220px;
+    padding: 34px 28px 48px;
+}
+
+main > h1 {
+    margin: 0 0 24px;
+    font-size: clamp(28px, 3vw, 42px);
+    letter-spacing: -1.5px;
+}
+
+main section,
+main aside,
+main form {
+    border-radius: 6px;
+    background: var(--panel);
+}
+
+main form {
+    max-width: 720px;
+    margin-top: 18px;
+    padding: 20px;
+}
+
+main form p,
+main form label,
+main > label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+main form p {
+    margin: 10px 0;
+}
+
+input,
+select {
+    min-height: 38px;
+    border: 1px solid #484848;
+    border-radius: 3px;
+    padding: 7px 10px;
+    color: var(--text);
+    background: #181818;
+}
+
+input:hover,
+select:hover {
+    border-color: #666;
+}
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: #1b1b1b;
+}
+
+th,
+td {
+    padding: 13px 14px;
+    text-align: left;
+    border-bottom: 1px solid #303030;
+}
+
+th {
+    color: var(--muted);
+    background: #202020;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+}
+
+tbody tr {
+    transition: background 120ms ease;
+}
+
+tbody tr:hover {
+    background: var(--panel-hover);
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+td button {
+    min-height: 32px;
+    padding: 6px 10px;
+}
+
+ul {
+    padding-left: 22px;
+}
+
+article {
+    border-bottom: 1px solid #343434;
+}
+
+article:last-child {
+    border-bottom: 0;
+}
+
+.play-page {
+    display: grid;
+    grid-template-columns: minmax(420px, 1.7fr) minmax(260px, 0.8fr);
+    grid-template-areas:
+        "library now"
+        "library playlist";
+    align-items: start;
+    gap: 18px;
+}
+
+.song-library {
+    grid-area: library;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.song-library h1 {
+    margin: 0;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--line);
+    font-size: 22px;
+}
+
+.song-library .random-button {
+    margin: 12px 20px;
+}
+
+.song-library table {
+    border: 0;
+    border-radius: 0;
+}
+
+.random-button {
+    margin: 0 0 18px;
+    background: var(--pink);
+    color: #151515;
+    font-weight: 800;
+}
+
+.random-button:hover {
+    background: #ff75ad;
+}
+
+.play-page aside {
+    grid-area: now;
+    min-height: 220px;
+    padding: 20px;
+}
+
+.play-page aside h1 {
+    margin: 0 0 14px;
+    font-size: 24px;
+}
+
+.play-page aside p {
+    color: var(--muted);
+}
+
+.play-page aside img {
+    width: 28px;
+    height: 28px;
+    margin-right: 8px;
+    cursor: pointer;
+    filter: grayscale(1);
+}
+
+#playlist {
+    grid-area: playlist;
+    max-width: none;
+    padding: 16px 20px;
+}
+
+#playlist h2 {
+    margin: 0 0 12px;
+}
+
+#playlist article {
+    padding: 12px 0;
+}
+
+#playlist article h3 {
+    margin: 0 0 10px;
+}
+
+#playlist article button {
+    margin-right: 6px;
+}
+
+#playlist li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+}
+
+.repro-card {
+    position: fixed;
+    z-index: 50;
+    right: 0;
+    bottom: 0;
+    left: 220px;
+    height: 96px;
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) auto minmax(180px, 1fr);
+    align-items: center;
+    gap: 18px;
+    padding: 14px 28px;
+    background: #181818;
+    border-top: 1px solid #353535;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.repro-card h1 {
+    margin: 0;
+    color: var(--pink);
+    font-size: 15px;
+}
+
+.repro-card p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.repro-controls {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.repro-volume {
+    justify-self: end;
+}
+
+.repro-card button {
+    min-width: 42px;
+}
+
+[role="alert"] {
+    color: #ffb0cb;
+}
+
+@media (max-width: 980px) {
+    nav {
+        width: 178px;
+    }
+
+    header,
+    .repro-card {
+        left: 178px;
+    }
+
+    main {
+        margin-left: 178px;
+    }
+
+    .play-page {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "now"
+            "library"
+            "playlist";
+    }
+}
+
+@media (max-width: 680px) {
+    nav {
+        position: relative;
+        width: 100%;
+        height: auto;
+        padding: 10px 12px;
+        border-right: 0;
+    }
+
+    nav::before {
+        height: 28px;
+        margin: 4px 8px;
+    }
+
+    header {
+        position: relative;
+        left: 0;
+        height: auto;
+        min-height: 64px;
+        flex-wrap: wrap;
+        padding: 12px;
+    }
+
+    main {
+        margin: 0 0 96px;
+        padding: 22px 12px 40px;
+    }
+
+    .repro-card {
+        left: 0;
+        height: 96px;
+        grid-template-columns: 1fr auto;
+        padding: 10px 12px;
+    }
+
+    .repro-card h1,
+    .repro-card p {
+        grid-column: 1;
+    }
+
+    .play-page {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
 }
