@@ -1,13 +1,16 @@
 import { Link } from "react-router";
+import { usuaris } from "../../users";
 
 type UserMode = "admin" | "user";
 
 interface MenuProps {
     mode: UserMode;
     onModeChange: (mode: UserMode) => void;
+    user: string;
+    onUserChange: (user: string) => void;
 }
 
-const Menu = ({ mode, onModeChange }: MenuProps) => {
+const Menu = ({ mode, onModeChange, user, onUserChange }: MenuProps) => {
 
     return (
         <nav>
@@ -38,6 +41,14 @@ const Menu = ({ mode, onModeChange }: MenuProps) => {
                 </>
             ) : (
                 <>
+                    <label className="user-switcher">
+                        Usuari
+                        <select value={user} onChange={(event) => onUserChange(event.target.value)}>
+                            {usuaris.map((username) => (
+                                <option key={username} value={username}>{username}</option>
+                            ))}
+                        </select>
+                    </label>
                     <Link to="/UserPlaylistManagement">Gestió playlists(user)</Link>
                     <Link to="/UserHistoryManagement">Historial (user)</Link>
                 </>

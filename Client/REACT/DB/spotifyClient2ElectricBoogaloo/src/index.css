@@ -145,6 +145,18 @@ nav > div[role="group"] button[aria-pressed="true"] {
     font-weight: 700;
 }
 
+nav .user-switcher {
+    display: grid;
+    gap: 6px;
+    margin: 0 10px 12px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+nav .user-switcher select {
+    width: 100%;
+}
+
 nav a {
     min-height: 42px;
     display: flex;

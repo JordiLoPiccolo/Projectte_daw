@@ -18,7 +18,7 @@ import { CURRENT_USER_ID } from './Components/getIncrementReproduction';
 function App() {
 
 
-  const [user] = useState(() => randomUser());
+  const [user, setUser] = useState(() => randomUser());
   const [mode, setMode] = useState<"admin" | "user">("user");
   const [date, setDate] = useState(() => new Date());
 
@@ -33,7 +33,7 @@ function App() {
         User: {user}
         <p><button onClick={() => updateDate()}>Update data</button></p>
       </header>
-      <Menu mode={mode} onModeChange={setMode} />
+      <Menu mode={mode} onModeChange={setMode} user={user} onUserChange={setUser} />
       <Routes>
         <Route path="/Play" element={<Play />} />  
         <Route path="/SongManagement" element={<SongManagement />}>
