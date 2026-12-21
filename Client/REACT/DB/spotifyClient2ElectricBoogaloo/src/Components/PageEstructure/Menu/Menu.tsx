@@ -32,14 +32,23 @@ const Menu = ({ mode, onModeChange, users, userId, userError, onUserChange }: Me
                     User
                 </button>
             </div>
-            <Link to="/Play">Reproducció</Link>
+
+            {mode === "user" ? (<>
+                <Link to="/Play">Reproducció</Link>
+            </>
+            ) : (<>
+                
+            </>
+            )}
+
+
             {mode === "admin" ? (
                 <>
-                    <Link to="/SongManagement">Gestió cancons (admin)</Link>
-                    <Link to="/UserManagement">Gestió usuaris (admin)</Link>
-                    <Link to="/ArtistManagement">Gestió artistes (admin)</Link>
-                    <Link to="/PlayListManagement">Gestió playlists (admin)</Link>
-                    <Link to="/HistoryManagement">Historial (admin)</Link>
+                    <Link to="/SongManagement">Gestió cancons </Link>
+                    <Link to="/UserManagement">Gestió usuaris </Link>
+                    <Link to="/ArtistManagement">Gestió artistes </Link>
+                    <Link to="/PlayListManagement">Gestió playlists </Link>
+                    <Link to="/HistoryManagement">Historial</Link>
                 </>
             ) : (
                 <>
@@ -57,8 +66,8 @@ const Menu = ({ mode, onModeChange, users, userId, userError, onUserChange }: Me
                         </select>
                     </label>
                     {userError && <p role="alert">{userError}</p>}
-                    <Link to="/UserPlaylistManagement">Gestió playlists(user)</Link>
-                    <Link to="/UserHistoryManagement">Historial (user)</Link>
+                    <Link to="/UserPlaylistManagement">Gestió playlists</Link>
+                    <Link to="/UserHistoryManagement">Historial</Link>
                 </>
             )}
         </nav>
