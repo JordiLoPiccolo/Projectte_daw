@@ -19,8 +19,12 @@ const SongManagement = () => {
     const [newSong, setNewSong] = useState<FormState>({ mode: "none" });
     const [track, setTrack] = useState<TrackView>(
         {
-            ...tracks[Math.floor(Math.random() * tracks.length)],
-            reproduccions: Math.floor(Math.random() * 20000),
+            id: "",
+            title: "",
+            artist: "",
+            artist_id: "",
+            duration: 0,
+            reproduccions: 0,
             likes: {
                 like: false,
                 totalLikes: 0
