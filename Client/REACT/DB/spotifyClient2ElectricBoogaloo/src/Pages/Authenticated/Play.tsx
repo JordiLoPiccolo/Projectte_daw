@@ -10,10 +10,13 @@ import { ENV } from '../../Config/env';
 import type { Like } from '../../Model/Like';
 import type { reproductor } from '../../Model/Reproductor';
 import type { GETPlaylistTracks } from '../../APIManagement/PlaylistTrack/Interface/PlaylistTrack';
-import { CURRENT_USER_ID, getIncrementReproduction } from '../../Components/getIncrementReproduction';
+import { getIncrementReproduction } from '../../Components/getIncrementReproduction';
 
+interface PlayProps {
+    userId: string;
+}
 
-const Play = () => {
+const Play = ({ userId }: PlayProps) => {
     const [tracks, setTracks] = useState<GETTrack[]>([]);
     const [playlists, setPlaylist] = useState<GETPlaylist[]>([]);
     const [playlistTracks, setPlaylistTracks] = useState<GETPlaylistTracks[]>([]);
@@ -63,27 +66,15 @@ const Play = () => {
         setPlaylistTracks(listPlaylistTracks);
     }
 
-    async function carregarLikes() {
+    async function carregarLikes(userId: string): Promise<Array<Like & { track_id: string }>> {
         const response = await fetch(
-            `${ENV.API_BASE_URL}/likes?user_id=${encodeURIComponent(CURRENT_USER_ID)}`
+            `${ENV.API_BASE_URL}/likes?user_id=${encodeURIComponent(userId)}`
         );
         if (!response.ok) {
             throw new Error(`No s'han pogut carregar els likes (${response.status})`);
         }
 
-        const savedLikes: Array<Like & { track_id: string }> = await response.json() as Array<Like & { track_id: string }>;
-        setLikesByTrack(Object.fromEntries(
-            savedLikes.map((savedLike) => [
-                savedLike.track_id,
-                { like: savedLike.like, totalLikes: savedLike.totalLikes }
-            ])
-        ));
-        setTrack((current) => {
-            const currentLike = savedLikes.find((savedLike) => savedLike.track_id === current.id);
-            return currentLike
-                ? { ...current, likes: { like: currentLike.like, totalLikes: currentLike.totalLikes } }
-                : current;
-        });
+        return await response.json() as Array<Like & { track_id: string }>;
     }
 
     useEffect(
@@ -91,11 +82,44 @@ const Play = () => {
             carregarDadesTrack();
             carregarDadesPlaylist();
             carregarDadesPlaylistTracks();
-            carregarLikes().catch((error: unknown) => {
-                setLikeError(error instanceof Error ? error.message : "No s'han pogut carregar els likes.");
-            });
         }, []
     );
+
+    useEffect(() => {
+        let cancelled = false;
+        setLikesByTrack({});
+        setLikeError(null);
+        setTrack((current) => ({ ...current, likes: { like: false, totalLikes: 0 } }));
+
+        if (userId) {
+            carregarLikes(userId).then((savedLikes) => {
+                if (cancelled) {
+                    return;
+                }
+
+                setLikesByTrack(Object.fromEntries(
+                    savedLikes.map((savedLike) => [
+                        savedLike.track_id,
+                        { like: savedLike.like, totalLikes: savedLike.totalLikes }
+                    ])
+                ));
+                setTrack((current) => {
+                    const currentLike = savedLikes.find((savedLike) => savedLike.track_id === current.id);
+                    return currentLike
+                        ? { ...current, likes: { like: currentLike.like, totalLikes: currentLike.totalLikes } }
+                        : current;
+                });
+            }).catch((error: unknown) => {
+                if (!cancelled) {
+                    setLikeError(error instanceof Error ? error.message : "No s'han pogut carregar els likes.");
+                }
+            });
+        }
+
+        return () => {
+            cancelled = true;
+        };
+    }, [userId]);
 
     async function incrementReproduction(inc: number, selectedTrack?: GETTrack) {
         const trackToPlay = selectedTrack ?? tracks.find((currentTrack) => currentTrack.id === currentTrackId);
@@ -119,8 +143,8 @@ const Play = () => {
         }
 
         const trackId = trackToPlay?.id ?? currentTrackId;
-        if (!trackId) return;
-        const historyAdded = await getIncrementReproduction(trackId);
+        if (!trackId || !userId) return;
+        const historyAdded = await getIncrementReproduction(trackId, userId);
         if (!historyAdded) {
             return false;
         }
@@ -128,7 +152,7 @@ const Play = () => {
     }
 
     async function guardarCancoAPlaylist(playlist: GETPlaylist) {
-        if (!currentTrackId) {
+        if (!currentTrackId || !userId) {
             return;
         }
 
@@ -175,11 +199,11 @@ const Play = () => {
         try {
             setLikeError(null);
             const response = currentLike.like
-                ? await fetch(`${likeUrl}/${CURRENT_USER_ID}/${trackId}`, { method: "DELETE" })
+                ? await fetch(`${likeUrl}/${userId}/${trackId}`, { method: "DELETE" })
                 : await fetch(likeUrl, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ user_id: CURRENT_USER_ID, track_id: trackId })
+                    body: JSON.stringify({ user_id: userId, track_id: trackId })
                 });
 
             if (!response.ok) {
@@ -213,7 +237,9 @@ const Play = () => {
         setCurrentTrackId(tracks[random].id);
         setReproduccio({ titol: tracks[random].title, reproduint: true });
 
-        await getIncrementReproduction(tracks[random].id);
+        if (userId) {
+            await getIncrementReproduction(tracks[random].id, userId);
+        }
     }
 
     function gestionarReset() {

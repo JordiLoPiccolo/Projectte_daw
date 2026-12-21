@@ -1,16 +1,18 @@
 import { Link } from "react-router";
-import { usuaris } from "../../users";
+import type { GETUser } from "../../../APIManagement/Users/Interfaces/User";
 
 type UserMode = "admin" | "user";
 
 interface MenuProps {
     mode: UserMode;
     onModeChange: (mode: UserMode) => void;
-    user: string;
-    onUserChange: (user: string) => void;
+    users: GETUser[];
+    userId: string;
+    userError: string | null;
+    onUserChange: (userId: string) => void;
 }
 
-const Menu = ({ mode, onModeChange, user, onUserChange }: MenuProps) => {
+const Menu = ({ mode, onModeChange, users, userId, userError, onUserChange }: MenuProps) => {
 
     return (
         <nav>
@@ -43,12 +45,18 @@ const Menu = ({ mode, onModeChange, user, onUserChange }: MenuProps) => {
                 <>
                     <label className="user-switcher">
                         Usuari
-                        <select value={user} onChange={(event) => onUserChange(event.target.value)}>
-                            {usuaris.map((username) => (
-                                <option key={username} value={username}>{username}</option>
+                        <select
+                            value={userId}
+                            onChange={(event) => onUserChange(event.target.value)}
+                            disabled={users.length === 0}
+                        >
+                            {users.length === 0 && <option value="">No hi ha usuaris disponibles</option>}
+                            {users.map((user) => (
+                                <option key={user.id} value={user.id}>{user.email}</option>
                             ))}
                         </select>
                     </label>
+                    {userError && <p role="alert">{userError}</p>}
                     <Link to="/UserPlaylistManagement">Gestió playlists(user)</Link>
                     <Link to="/UserHistoryManagement">Historial (user)</Link>
                 </>

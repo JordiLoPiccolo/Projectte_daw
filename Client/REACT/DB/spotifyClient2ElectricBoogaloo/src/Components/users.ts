@@ -1,4 +1,4 @@
-export const usuaris: string[] = ["Pol", "Joan", "Eric", "Mar", "Vilila"];
+const usuaris: string[] = ["Pol", "Joan", "Eric", "Mar", "Vilila"];
 
 export function randomUser() {
     

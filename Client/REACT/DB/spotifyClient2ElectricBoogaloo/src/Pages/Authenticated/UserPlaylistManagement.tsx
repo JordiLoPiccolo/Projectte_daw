@@ -10,9 +10,13 @@ type FormMode =
     | { mode: "new" }
     | { mode: "edit"; playlist: GETPlaylist };
 
-const UserPlaylistManagement = () => {
+interface UserPlaylistManagementProps {
+    userId: string;
+}
+
+const UserPlaylistManagement = ({ userId }: UserPlaylistManagementProps) => {
     const [users, setUsers] = useState<GETUser[]>([]);
-    const [selectedUserId, setSelectedUserId] = useState("");
+    const [selectedUserId, setSelectedUserId] = useState(userId);
     const [playlists, setPlaylists] = useState<GETPlaylist[]>([]);
     const [playlistTracks, setPlaylistTracks] = useState<GETPlaylistTracks[]>([]);
     const [tracks, setTracks] = useState<GETTrack[]>([]);
@@ -43,8 +47,12 @@ const UserPlaylistManagement = () => {
         setPlaylistTracks(playlistTrackList);
         setTracks(trackList);
         setSelectedUserId((currentUserId) =>
-            userList.some((user) => user.id === currentUserId) ? currentUserId : userList[0]?.id ?? ""
-        ); //aixo me l'ha fet la xateta gpteta
+            userList.some((user) => user.id === userId)
+                ? userId
+                : userList.some((user) => user.id === currentUserId)
+                    ? currentUserId
+                    : userList[0]?.id ?? ""
+        );
     }
 
     useEffect(() => {
@@ -52,6 +60,12 @@ const UserPlaylistManagement = () => {
             setError(loadError instanceof Error ? loadError.message : "Error carregant les dades.");
         });
     }, []);
+
+    useEffect(() => {
+        if (users.some((user) => user.id === userId)) {
+            setSelectedUserId(userId);
+        }
+    }, [userId, users]);
 
   
 
