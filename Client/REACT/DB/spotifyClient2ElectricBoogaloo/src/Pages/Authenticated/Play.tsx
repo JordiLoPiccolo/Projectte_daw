@@ -10,7 +10,7 @@ import { ENV } from '../../Config/env';
 import type { Like } from '../../Model/Like';
 import type { reproductor } from '../../Model/Reproductor';
 import type { GETPlaylistTracks } from '../../APIManagement/PlaylistTrack/Interface/PlaylistTrack';
-import { getIncrementReproduction } from '../../Components/getIncrementReproduction';
+import { CURRENT_USER_ID, getIncrementReproduction } from '../../Components/getIncrementReproduction';
 
 
 const Play = () => {
@@ -18,6 +18,8 @@ const Play = () => {
     const [playlists, setPlaylist] = useState<GETPlaylist[]>([]);
     const [playlistTracks, setPlaylistTracks] = useState<GETPlaylistTracks[]>([]);
     const [currentTrackId, setCurrentTrackId] = useState<string | null>(null);
+    const [likesByTrack, setLikesByTrack] = useState<Record<string, Like>>({});
+    const [likeError, setLikeError] = useState<string | null>(null);
 
     const [cancoReproduint, setReproduccio] = useState<reproductor>(
         {
@@ -27,8 +29,12 @@ const Play = () => {
     );
     const [track, setTrack] = useState<TrackView>(
         {
-            ...tracks[Math.floor(Math.random() * tracks.length)],
-            reproduccions: Math.floor(Math.random() * 20000),
+            id: "",
+            title: "",
+            artist: "",
+            artist_id: "",
+            duration: 0,
+            reproduccions: 0,
             likes: {
                 like: false,
                 totalLikes: 0
@@ -57,16 +63,39 @@ const Play = () => {
         setPlaylistTracks(listPlaylistTracks);
     }
 
+    async function carregarLikes() {
+        const response = await fetch(
+            `${ENV.API_BASE_URL}/likes?user_id=${encodeURIComponent(CURRENT_USER_ID)}`
+        );
+        if (!response.ok) {
+            throw new Error(`No s'han pogut carregar els likes (${response.status})`);
+        }
+
+        const savedLikes: Array<Like & { track_id: string }> = await response.json() as Array<Like & { track_id: string }>;
+        setLikesByTrack(Object.fromEntries(
+            savedLikes.map((savedLike) => [
+                savedLike.track_id,
+                { like: savedLike.like, totalLikes: savedLike.totalLikes }
+            ])
+        ));
+        setTrack((current) => {
+            const currentLike = savedLikes.find((savedLike) => savedLike.track_id === current.id);
+            return currentLike
+                ? { ...current, likes: { like: currentLike.like, totalLikes: currentLike.totalLikes } }
+                : current;
+        });
+    }
+
     useEffect(
         () => {
             carregarDadesTrack();
             carregarDadesPlaylist();
             carregarDadesPlaylistTracks();
+            carregarLikes().catch((error: unknown) => {
+                setLikeError(error instanceof Error ? error.message : "No s'han pogut carregar els likes.");
+            });
         }, []
     );
-
-    //IMPORTANT: select sum(like) from dbo.Likes where track_id="....";
-
 
     async function incrementReproduction(inc: number, selectedTrack?: GETTrack) {
         const trackToPlay = selectedTrack ?? tracks.find((currentTrack) => currentTrack.id === currentTrackId);
