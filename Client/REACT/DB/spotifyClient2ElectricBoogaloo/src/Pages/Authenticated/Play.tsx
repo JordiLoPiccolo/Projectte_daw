@@ -105,7 +105,7 @@ const Play = () => {
             setTrack({
                 ...selectedTrack,
                 reproduccions: inc,
-                likes: { like: false, totalLikes: 0 },
+                likes: likesByTrack[selectedTrack.id] ?? { like: false, totalLikes: 0 },
             });
         } else {
             setTrack((previousTrack: TrackView) => ({
@@ -163,24 +163,41 @@ const Play = () => {
         });
     }
 
-    function gestionarLikes() {
-        const tr = (prev: TrackView): TrackView => {
-            let increment: number = 1;
-            if (prev.likes.like) {
-                increment = -1;
-            }
-            const likeObj: Like = {
-                like: !prev.likes.like,
-                totalLikes: prev.likes.totalLikes + increment
-            }
-
-
-            return {
-                ...prev,
-                likes: likeObj
-            };
+    async function gestionarLikes() {
+        if (!currentTrackId) {
+            return;
         }
-        setTrack(tr);
+
+        const trackId = currentTrackId;
+        const currentLike = likesByTrack[trackId] ?? track.likes;
+        const likeUrl = `${ENV.API_BASE_URL}/likes`;
+
+        try {
+            setLikeError(null);
+            const response = currentLike.like
+                ? await fetch(`${likeUrl}/${CURRENT_USER_ID}/${trackId}`, { method: "DELETE" })
+                : await fetch(likeUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ user_id: CURRENT_USER_ID, track_id: trackId })
+                });
+
+            if (!response.ok) {
+                throw new Error(`No s'ha pogut desar el like (${response.status})`);
+            }
+
+            const updatedLike: Like & { track_id: string } = await response.json() as Like & { track_id: string };
+            const likeState: Like = {
+                like: updatedLike.like,
+                totalLikes: updatedLike.totalLikes
+            };
+            setLikesByTrack((current) => ({ ...current, [trackId]: likeState }));
+            setTrack((current) => current.id === trackId
+                ? { ...current, likes: likeState }
+                : current);
+        } catch (error: unknown) {
+            setLikeError(error instanceof Error ? error.message : "No s'ha pogut desar el like.");
+        }
     }
 
     async function handleRandom() {
@@ -189,10 +206,7 @@ const Play = () => {
         const random: number = Math.floor(Math.random() * tracks.length)
         const randomTrack: TrackView = {
             ...tracks[random],
-            likes: {
-                like: false,
-                totalLikes: 180
-            },
+            likes: likesByTrack[tracks[random].id] ?? { like: false, totalLikes: 0 },
             "reproduccions": Math.floor(Math.random() * 200)
         };
         setTrack(randomTrack);
@@ -206,10 +220,6 @@ const Play = () => {
         const tr = (prev: TrackView): TrackView => {
             return {
                 ...prev,
-                likes: {
-                    like: false,
-                    totalLikes: 0
-                },
                 "reproduccions": 0
             }
         }
@@ -266,6 +276,7 @@ const Play = () => {
 
                 <aside>
                     <SongCard trackInfo={track} reproduint={cancoReproduint.reproduint} play={(inc: number) => incrementReproduction(inc)} like={() => gestionarLikes()} reset={() => gestionarReset()} />
+                    {likeError && <p role="alert">{likeError}</p>}
                 </aside>
 
             </main>
