@@ -54,7 +54,7 @@ export async function addLike(like: Like): Promise<LikeSummary> {
     return result.recordset[0];
 }
 
-export async function removeLike(userId: string, trackId: string): Promise<LikeSummary> {
+export async function removeLike(userId: string | string[], trackId: string | string[]): Promise<LikeSummary> {
     const pool: ConnectionPool = await getConnection();
     const request: sql.Request = pool.request();
     const queryText = `DELETE FROM [dbo].[Likes]
