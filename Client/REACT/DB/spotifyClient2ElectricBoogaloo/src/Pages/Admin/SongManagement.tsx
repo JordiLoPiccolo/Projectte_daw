@@ -88,17 +88,15 @@ const SongManagement = () => {
                         : <></>
                 }
 
-            </main>
-            {
-                newSong.mode === "new" ?
-                    <AddSongForm submit={(t) => save(t)} />
-                    : newSong.mode === "edit" ?
-                        <AddSongForm submit={(t) => update(t)} song={newSong.song} />
-                        
-                        : <button onClick={addSong}>nove</button>
+                {
+                    newSong.mode === "new" ?
+                        <AddSongForm submit={(t) => save(t)} />
+                        : newSong.mode === "edit" ?
+                            <AddSongForm submit={(t) => update(t)} song={newSong.song} />
+                            : <button onClick={addSong}>nove</button>
 
-            }
-            
+                }
+            </main>
         </>
     )
 }
